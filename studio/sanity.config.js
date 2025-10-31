@@ -17,7 +17,7 @@ export default defineConfig({
   title: "Frank's Blog",
   projectId: projectId,
   dataset: dataset,
-  basePath: '/production', // URL path to the studio when deployed
+  basePath: '/', // URL path to the studio when deployed
   plugins: [
     deskTool({
       name: 'desk',
