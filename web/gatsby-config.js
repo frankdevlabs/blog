@@ -23,14 +23,6 @@ module.exports = {
   plugins: [
     "gatsby-plugin-emotion",
     {
-      resolve: "gatsby-plugin-simple-analytics",
-      options: {
-        trackPageViews: true,
-        events: true,
-        eventsGlobal: "sa_event",
-      },
-    },
-    {
       resolve: "gatsby-source-sanity",
       options: {
         ...clientConfig.sanity,
