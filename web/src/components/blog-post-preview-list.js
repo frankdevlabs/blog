@@ -22,9 +22,14 @@ const ExternalLinkIcon = () => (
   </>
 );
 
-const saEvent = (eventName) => {
-  if (typeof window !== "undefined" && window.sa_event) {
-    window.sa_event(eventName);
+/**
+ * Track custom events using Personal Analytics
+ * @param {string} eventName - Name of the event
+ * @param {object} metadata - Optional metadata object with event details
+ */
+const trackEvent = (eventName, metadata = {}) => {
+  if (typeof window !== "undefined" && window.trackEvent) {
+    window.trackEvent(eventName, metadata);
   }
 };
 
@@ -43,7 +48,12 @@ const BlogPostPreviewList = (props) => {
                 }utm_source=franksblog.nl&utm_medium=affiliate&utm_campaign=franksblog`,
                 target: "_blank",
                 rel: "noopener noreferrer",
-                onClick: () => saEvent(`clicked_external_link_${node.title}`),
+                onClick: () =>
+                  trackEvent("external_link_click", {
+                    destination_url: node.externalUrl,
+                    article_title: node.title,
+                    utm_tagged: true,
+                  }),
               }
             : {
                 to: node.datedSlug,
