@@ -12,7 +12,7 @@ import PageBand from "../components/page-band";
 import Portrait from "../components/portrait";
 import PostList from "../components/post-list";
 import TopicSection from "../components/topic-section";
-import LegislationTable from "../components/legislation-table";
+import DossierList from "../components/dossier-list";
 
 const LATEST_POSTS = 3;
 
@@ -129,7 +129,7 @@ const IndexPage = (props) => {
             <TopicSection key={topic.id} {...topic} />
           ))}
         </div>
-        <LegislationTable />
+        <DossierList />
       </div>
     </>
   );
