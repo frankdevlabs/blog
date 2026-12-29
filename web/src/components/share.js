@@ -1,43 +1,22 @@
 import React from "react"; // eslint-disable-line no-unused-vars
 
-const SocialLink = (props) => {
-  return (
-    <a
-      css={{
-        marginLeft: "0.3rem",
-      }}
-      target="_blank"
-      className="anchor"
-      href={props.href}
-      rel="noopener noreferrer external"
-    >
-      {props.children}
-    </a>
-  );
-};
+const SocialLink = ({ href, children }) => (
+  <a className="anchor" target="_blank" href={href} rel="noopener noreferrer external">
+    {children}
+  </a>
+);
 
-const Share = (props) => {
+const Share = ({ href, title, children }) => {
+  const url = encodeURIComponent(href);
+  const text = encodeURIComponent(`${title} ${href}`);
   return (
-    <>
-      {props.children}
-      <SocialLink href={`https://facebook.com/sharer/sharer.php?u=${props.href}`}>
-        Facebook
-      </SocialLink>
-      ,
-      <SocialLink href={`https://www.linkedin.com/sharing/share-offsite/?url=${props.href}`}>
+    <p className="meta">
+      {children}{" "}
+      <SocialLink href={`https://www.linkedin.com/sharing/share-offsite/?url=${url}`}>
         LinkedIn
-      </SocialLink>
-      ,
-      <SocialLink
-        href={`https://twitter.com/intent/tweet?via=francq85&url=${props.href}&text=${props.title}`}
-      >
-        Twitter
-      </SocialLink>
-      ,
-      <SocialLink href={`https://api.whatsapp.com/send?&text=${props.title}%20${props.href}`}>
-        WhatsApp
-      </SocialLink>
-    </>
+      </SocialLink>{" "}
+      of <SocialLink href={`https://api.whatsapp.com/send?text=${text}`}>WhatsApp</SocialLink>
+    </p>
   );
 };
 

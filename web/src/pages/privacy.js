@@ -3,7 +3,7 @@ import Seo from "../components/seo";
 import { graphql, Link } from "gatsby";
 import PortableText from "../components/portable-text";
 import { toPlainText } from "../lib/helpers";
-import mq from "../theme/media-queries";
+import PageBand from "../components/page-band";
 import ReadMore from "../components/read-more";
 
 export const query = graphql`
@@ -26,54 +26,28 @@ export const query = graphql`
 `;
 
 const PrivacyPage = (props) => {
+  const { title, _rawExcerpt, _rawBody } = props.data.sanityPage;
   return (
     <>
-      <section className="privacy-section">
-        <div
-          className="container"
-          css={{
-            marginTop: "10vh",
-            [mq("sm")]: {
-              marginTop: "5vh",
-            },
-          }}
-        >
-          <h1 className="heading-1">{props.data.sanityPage.title}</h1>
-          <div
-            className="snippit-xl"
-            css={{
-              maxWidth: "863px",
-              paddingTop: "1.2rem",
-            }}
-          >
-            {props.data.sanityPage._rawExcerpt && (
-              <PortableText blocks={props.data.sanityPage._rawExcerpt} />
-            )}
+      <PageBand>
+        <h1 className="page-title">{title}</h1>
+        {_rawExcerpt && (
+          <div className="lead" css={{ marginTop: "2.2rem" }}>
+            <PortableText blocks={_rawExcerpt} />
           </div>
-          <div
-            className="paragraph"
-            css={{
-              padding: "5.6rem 0",
-              marginLeft: "auto",
-              marginRight: "auto",
-              maxWidth: "688px",
-              borderBottom: "1px solid var(--color-border)",
-            }}
-          >
-            {props.data.sanityPage._rawExcerpt && (
-              <PortableText blocks={props.data.sanityPage._rawBody} />
-            )}
-          </div>
-        </div>
-      </section>
-      <ReadMore>
-        <p>
-          Terug naar de{" "}
-          <Link className="anchor" to="/">
-            homepage.
-          </Link>
-        </p>
-      </ReadMore>
+        )}
+      </PageBand>
+      <div className="wrap" css={{ paddingTop: "clamp(3.6rem, 4.4vw, 5.6rem)" }}>
+        <div className="prose">{_rawBody && <PortableText blocks={_rawBody} />}</div>
+        <ReadMore>
+          <p>
+            Terug naar de{" "}
+            <Link className="anchor" to="/">
+              homepage.
+            </Link>
+          </p>
+        </ReadMore>
+      </div>
     </>
   );
 };

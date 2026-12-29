@@ -6,7 +6,7 @@ const Layout = ({ children }) => {
   return (
     <>
       <Header />
-      <main css={{ minHeight: "80vh" }}>{children}</main>
+      <main css={{ minHeight: "80vh", paddingBottom: "7.2rem" }}>{children}</main>
       <Footer />
     </>
   );

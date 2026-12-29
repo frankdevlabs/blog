@@ -1,6 +1,5 @@
 import React from "react"; // eslint-disable-line no-unused-vars
 import { Global, css } from "@emotion/react";
-import mq from "../theme/media-queries";
 
 const GlobalStyles = () => {
   return (
@@ -12,9 +11,9 @@ const GlobalStyles = () => {
 
           Current fonts:
           - Ubuntu: 300,400,500,700 (http://google-webfonts-helper.herokuapp.comubuntu?subsets=latin)
-          - Raleway:300,400,400i,700 (http://google-webfonts-helper.herokuapp.com/fonts/raleway?subsets=latin)
+          - Raleway:300,400,400i,500,700 (http://google-webfonts-helper.herokuapp.com/fonts/raleway?subsets=latin)
 
-           Fonts are locally stored in the 'static/fonts' folder.
+           Fonts are locally stored in the 'static/fonts' folder. Raleway 500 comes from the npm package @fontsource/raleway.
         */
         @font-face {
           font-family: "Ubuntu";
@@ -117,6 +116,15 @@ const GlobalStyles = () => {
           src: url("/fonts/raleway-v28-latin-regular.woff") format("woff"); /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
         }
 
+        /* raleway-500 - latin */
+        @font-face {
+          font-family: "Raleway";
+          font-style: normal;
+          font-weight: 500;
+          font-display: swap;
+          src: url("/fonts/raleway-latin-500.woff2") format("woff2"); /* Chrome 26+, Opera 23+, Firefox 39+ */
+        }
+
         /* raleway-700 - latin */
         @font-face {
           font-family: "Raleway";
@@ -156,12 +164,8 @@ const GlobalStyles = () => {
          */
 
         :root {
-          --transition-cubic-bezier: 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
           --transition-ease-in-out: 0.2s ease-in-out;
-          --padding-outer-default: 60px;
-          --padding-outer-xl: 45px;
-          --padding-outer-md: 20px;
-          --padding-outer-sm: 2rem;
+          --gutter: clamp(20px, 4.5vw, 60px);
         }
 
         *,
@@ -172,30 +176,24 @@ const GlobalStyles = () => {
           box-sizing: inherit;
         }
         *::selection {
-          color: var(--color-background);
+          color: #09192b;
           background: var(--color-secondary);
         }
         html {
           scrollbar-color: var(--color-scrollbarColor);
           font-size: 62.5%;
-          ${mq("md")} {
-            font-size: 56.25%;
-          }
-          ${mq("sm")} {
-            font-size: 52.5%;
-          }
         }
         body {
           background: var(--color-background);
           color: var(--color-primary);
           transition-delay: var(--transition-time-background);
           box-sizing: border-box;
-          font-family: "raleway", sans-serif;
+          font-family: "Raleway", sans-serif;
           font-size: 1.8rem;
-          line-height: 175.6%;
-          letter-spacing: 0.01em;
-          font-weight: 400;
+          line-height: 1.6;
+          font-weight: 500;
           font-style: normal;
+          font-variant-numeric: lining-nums;
           text-rendering: optimizeLegibility;
         }
         select {
@@ -208,180 +206,145 @@ const GlobalStyles = () => {
           -webkit-appearance: button;
           background: transparent;
           border: none;
+          color: inherit;
           cursor: pointer;
         }
-        section {
-          padding: 35px var(--padding-outer-default);
-
-          ${mq("lg")} {
-            padding: 35px var(--padding-outer-xl);
-          }
-
-          ${mq("md")} {
-            padding: 35px var(--padding-outer-md);
-          }
-
-          ${mq("sm")} {
-            padding: 35px var(--padding-outer-sm);
-          }
+        a:focus-visible,
+        button:focus-visible {
+          outline: 3px solid var(--color-secondary);
+          outline-offset: 3px;
         }
-        .container {
+
+        /* Centers the content and keeps it off the edges of the screen. */
+        .wrap {
           max-width: 1160px;
           margin-right: auto;
           margin-left: auto;
+          padding-right: var(--gutter);
+          padding-left: var(--gutter);
         }
-        .flexbox {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
+
+        /* The navy band at the top of every page. It is dark in both color modes, so the text colors
+           are fixed here. */
+        .band {
+          --color-primary: #fefbf4;
+          --color-muted: #c9ced5;
+          --color-line: rgba(254, 251, 244, 0.28);
+          --color-accent: #d9bf65;
+          background: var(--color-band);
+          color: var(--color-primary);
         }
-        .flexbox.grid {
-          justify-content: flex-start;
-          flex-wrap: wrap;
-          align-items: flex-start;
-          margin: 0 -15px;
-        }
-        .flexbox.grid .col {
-          margin-bottom: 30px;
-          flex: 0 1 25%;
-          padding-right: 15px;
-          padding-left: 15px;
-          ${mq("lg")} {
-            flex: 0 1 33.3%;
-          }
-          ${mq("md")} {
-            flex: 0 1 50%;
-          }
-          ${mq("sm")} {
-            flex: 0 1 100%;
-          }
-        }
-        h1.title {
+
+        h1,
+        h2,
+        h3,
+        h4 {
           font-family: "Ubuntu", sans-serif;
+          line-height: 1.25;
+        }
+        h1.page-title {
           font-weight: 700;
-          font-size: 17.4rem;
-          line-height: 159.93px;
-          letter-spacing: -0.1em;
-          position: relative;
-          left: -10px;
-          ${mq("lg")} {
-            font-size: 14.6rem;
-            left: -8px;
-            line-height: 129.93px;
-          }
-          ${mq("md")} {
-            font-size: 10.4rem;
-            text-align: center;
-            line-height: 79.93px;
-          }
-          ${mq("sm")} {
-            font-size: 7.4rem;
-          }
+          font-size: clamp(3.4rem, 4.8vw, 5.8rem);
+          line-height: 1.1;
+          letter-spacing: -0.04em;
+          text-wrap: balance;
+          overflow-wrap: break-word;
         }
-        h2.sub-title {
-          font-family: "Ubuntu", sans-serif;
-          font-weight: normal;
-          font-size: 4.4rem;
-          line-height: 51px;
-          color: var(--color-primary700);
-          ${mq("lg")} {
-            font-size: 4rem;
-          }
-          ${mq("md")} {
-            text-align: center;
-            font-size: 3.5rem;
-          }
-          ${mq("sm")} {
-            line-height: 31px;
-          }
+        .lead {
+          font-size: clamp(1.9rem, 1.8vw, 2.2rem);
+          max-width: 760px;
+          text-wrap: pretty;
         }
-        h1.heading-1 {
-          font-family: "Ubuntu", sans-serif;
+        .lead p:not(:last-child) {
+          margin-bottom: 1.4rem;
+        }
+        h2.section-title {
           font-weight: 700;
-          font-size: 9.8rem;
-          line-height: 104.8%;
-          letter-spacing: -0.1em;
-          ${mq("lg")} {
-            font-size: 8.5rem;
-          }
-          ${mq("md")} {
-            font-size: 7.1rem;
-          }
-          ${mq("sm")} {
-            font-size: 5rem;
-            letter-spacing: -0.05em;
-          }
+          font-size: clamp(2.8rem, 3vw, 3.6rem);
+          letter-spacing: -0.03em;
         }
-        h3.heading-3 {
-          font-family: "Ubuntu", sans-serif;
-          font-weight: 500;
+        h2.sidebar-title {
+          font-weight: 700;
           font-size: 2.1rem;
-          line-height: 138.6%;
-          letter-spacing: 0.02em;
-          text-decoration-line: underline;
         }
-        h4.heading-4 {
+        .meta {
           font-family: "Ubuntu", sans-serif;
           font-weight: 400;
-          font-size: 1.8rem;
-          line-height: 138.6%;
-          letter-spacing: 0.03em;
+          font-size: 1.5rem;
+          line-height: 1.5;
+          color: var(--color-muted);
         }
-        .paragraph {
-          line-height: 3.2rem;
-        }
-        .paragraph > div > span {
-          display: block;
-        }
-        .paragraph > div > span:not(:last-child) {
-          margin-bottom: 3.4rem;
-        }
-        .paragraph > div > h1:not(:last-child) {
-          margin: 6rem 0 1.8rem 0;
-        }
-        .paragraph > div > h2:not(:last-child) {
-          margin: 4rem 0 1.2rem 0;
-        }
-        .paragraph > div > h3:not(:last-child) {
-          margin: 4rem 0 1rem 0;
-        }
-        .paragraph > div > h4:not(:last-child) {
-          margin: 4rem 0 0rem 0;
-        }
-        .paragraph li:not(:last-child) {
-          margin-bottom: 1rem;
-        }
-        .caption {
+        .post-link {
           font-family: "Ubuntu", sans-serif;
-          font-style: normal;
-          font-weight: 300;
-          font-size: 1.4rem;
-          line-height: 156.57%;
-          letter-spacing: 0.02em;
+          font-weight: 500;
+          font-size: 1.8rem;
+          line-height: 1.4;
         }
-        .snippit {
-          font-style: normal;
-          line-height: 155.6%;
+        .post-link:hover {
+          text-decoration: underline var(--color-secondary) 3px;
+          text-underline-offset: 4px;
         }
-        .snippit-xl {
-          font-size: 2.25rem;
-          font-style: normal;
-          line-height: 3.5rem;
-          letter-spacing: 0.01em;
-          text-align: left;
-          ${mq("xl")} {
-            font-size: 2.2rem;
-          }
+
+        /* Text from Sanity: articles, the about page and the privacy page. */
+        .prose {
+          line-height: 1.75;
+          max-width: 688px;
+          overflow-wrap: break-word;
+        }
+        .prose p {
+          margin-bottom: 2rem;
+        }
+        .prose h1,
+        .prose h2 {
+          font-weight: 700;
+          font-size: clamp(2.4rem, 2.4vw, 2.9rem);
+          letter-spacing: -0.02em;
+          margin: 4.4rem 0 1.2rem;
+          text-wrap: balance;
+        }
+        .prose h3 {
+          font-weight: 500;
+          font-size: 2rem;
+          line-height: 1.4;
+          margin: 3rem 0 0.8rem;
+        }
+        .prose h4 {
+          font-weight: 500;
+          font-size: 1.8rem;
+          line-height: 1.4;
+          margin: 2.6rem 0 0.4rem;
+        }
+        .prose > :first-child,
+        .prose > div:first-child > :first-child {
+          margin-top: 0;
+        }
+        .prose ul,
+        .prose ol {
+          padding-left: 2.4rem;
+          margin: 0 0 2rem;
+        }
+        .prose li:not(:last-child) {
+          margin-bottom: 0.8rem;
+        }
+        .prose li > ul,
+        .prose li > ol {
+          margin: 0.8rem 0 0;
+        }
+
+        figcaption {
+          font-family: "Ubuntu", sans-serif;
+          font-size: 1.5rem;
+          line-height: 1.5;
+          color: var(--color-muted);
+          margin-top: 0.8rem;
         }
         a {
           text-decoration: none;
           &:link {
-            text-decoration: inherit;
             color: inherit;
             cursor: pointer;
           }
           &:visited {
-            text-decoration: inherit;
             color: inherit;
             cursor: pointer;
           }
@@ -394,20 +357,16 @@ const GlobalStyles = () => {
             color 0.2s ease-in-out;
           &:hover {
             box-shadow: var(--color-secondary) 0px -1.5em 0px 0px inset;
-            color: var(--color-background);
+            color: #09192b;
           }
-        }
-        ol,
-        ul {
-          padding-left: 4rem;
-          margin: 3.4rem 0;
         }
         code {
           background: var(--color-codeBackground);
           font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
         }
         .code-container {
-          margin-bottom: 3.4rem;
+          margin-bottom: 2.6rem;
+          font-size: 1.6rem;
         }
 
         /* Adaption of PrismJS 1.23.0 with css variables and dark theme support

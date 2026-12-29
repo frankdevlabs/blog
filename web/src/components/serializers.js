@@ -3,38 +3,54 @@ import BlockContent from "@sanity/block-content-to-react";
 import { Link } from "gatsby";
 import Figure from "./figure";
 import { getBlogUrl } from "../lib/helpers";
-import Note from "./note";
+import Note, { BlockWithNotes } from "./note";
 
 const BlockRenderer = (props) => {
   const { style = "normal" } = props.node;
-  if (style === "normal-note") return <span>{props.children}</span>;
+  if (style === "normal-note") return <span>{props.children} </span>;
 
   if (/^h\d/.test(style)) {
-    const level = style.replace(/[^\d]/g, "");
-    return React.createElement(style, { className: `heading-${level}` }, props.children);
+    return (
+      <BlockWithNotes node={props.node}>
+        {React.createElement(style, null, props.children)}
+      </BlockWithNotes>
+    );
   }
 
   if (style === "blockquote") {
     return (
-      <blockquote
-        css={{
-          paddingLeft: "2rem",
-          fontStyle: "italic",
-          fontSize: "2.1rem",
-        }}
-      >
-        - {props.children}
-      </blockquote>
+      <BlockWithNotes node={props.node}>
+        <blockquote
+          css={{
+            borderLeft: "4px solid var(--color-secondary)",
+            paddingLeft: "2rem",
+            marginBottom: "2rem",
+            fontStyle: "italic",
+          }}
+        >
+          {props.children}
+        </blockquote>
+      </BlockWithNotes>
     );
   }
 
   if (style === "normal") {
-    return <span className="normal-style">{props.children}</span>;
+    return (
+      <BlockWithNotes node={props.node}>
+        <p>{props.children}</p>
+      </BlockWithNotes>
+    );
   }
 
   // Fall back to default handling
   return BlockContent.defaultSerializers.types.block(props);
 };
+
+const ListItemRenderer = ({ node, children }) => (
+  <li>
+    <BlockWithNotes node={node}>{children}</BlockWithNotes>
+  </li>
+);
 
 const serializers = {
   types: {
@@ -55,6 +71,7 @@ const serializers = {
     ),
     block: BlockRenderer,
   },
+  listItem: ListItemRenderer,
   marks: {
     // eslint-disable-next-line react/display-name
     internalLink: ({ children, mark }) => {

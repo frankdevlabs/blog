@@ -7,7 +7,14 @@ import {
 } from "../lib/helpers";
 import GraphQLErrorList from "../components/graphql-error-list";
 import Seo from "../components/seo";
-import BlogPostPreviewList from "../components/blog-post-preview-list";
+import { groupByTopic } from "../lib/topics";
+import PageBand from "../components/page-band";
+import Portrait from "../components/portrait";
+import PostList from "../components/post-list";
+import TopicSection from "../components/topic-section";
+import LegislationTable from "../components/legislation-table";
+
+const LATEST_POSTS = 3;
 
 export const query = graphql`
   query IndexPageQuery {
@@ -27,16 +34,11 @@ export const query = graphql`
           externalUrl
           datedSlug
           dateString
-          mainImage {
-            caption
-            alt
-            asset {
-              _id
-            }
-          }
           readingTimeInMinutes
           title
-          _rawExcerpt
+          categories {
+            title
+          }
           slug {
             current
           }
@@ -65,43 +67,70 @@ const IndexPage = (props) => {
 
   return (
     <>
-      <section
-        className="hero-section"
-        css={{
-          paddingBottom: "12vh",
-          // Using the mq function will cause a hydration mismatch error, because
-          // the function is not available on the server. The solution is to
-          // use the media query directly, like this:
-          "@media (max-width: 500px)": {
-            paddingBottom: "5vh",
-          },
-        }}
-      >
+      <PageBand>
+        <div css={{ display: "flex", flexWrap: "wrap", gap: "3.6rem 7.2rem" }}>
+          <div css={{ flex: "1 1 440px", minWidth: "0" }}>
+            <h1
+              css={{
+                fontWeight: "700",
+                fontSize: "clamp(5.2rem, 7.4vw, 9.2rem)",
+                lineHeight: "1",
+                letterSpacing: "-0.06em",
+              }}
+            >
+              Frank’s Blog
+            </h1>
+            <p
+              css={{
+                fontFamily: "Ubuntu, sans-serif",
+                fontWeight: "400",
+                fontSize: "clamp(2.1rem, 2.2vw, 2.7rem)",
+                lineHeight: "1.35",
+                marginTop: "1.8rem",
+                color: "var(--color-secondary)",
+              }}
+            >
+              Hier schrijf ik over legal en tech.
+            </p>
+            <div
+              css={{
+                display: "flex",
+                alignItems: "center",
+                gap: "1.8rem",
+                marginTop: "3.2rem",
+                maxWidth: "400px",
+              }}
+            >
+              <Portrait />
+              <p css={{ fontSize: "1.7rem", lineHeight: "1.55" }}>
+                In mijn blog deel ik als jurist mijn fascinatie voor tech.
+              </p>
+            </div>
+          </div>
+          <section css={{ flex: "1 1 400px", minWidth: "0" }}>
+            <h2 css={{ fontWeight: "500", fontSize: "2rem", marginBottom: "1.2rem" }}>Nieuw</h2>
+            <PostList nodes={postNodes.slice(0, LATEST_POSTS)} size="1.9rem" />
+          </section>
+        </div>
+      </PageBand>
+      <div className="wrap" css={{ paddingTop: "clamp(4rem, 4.6vw, 6rem)" }}>
+        <h2 className="section-title" css={{ marginBottom: "2.6rem" }}>
+          Artikelen per onderwerp
+        </h2>
         <div
-          className="container"
           css={{
-            paddingTop: "10vh",
-            // Same here, use the media query directly:
-            "@media (max-width: 500px)": {
-              paddingTop: "5vh",
-            },
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(420px, 100%), 1fr))",
+            gap: "4.4rem 5.6rem",
+            alignItems: "start",
           }}
         >
-          <h1 className="title">Frank’s Blog</h1>
-          <h2 className="sub-title">Hier schrijf ik over legal en tech.</h2>
+          {groupByTopic(postNodes).map((topic) => (
+            <TopicSection key={topic.id} {...topic} />
+          ))}
         </div>
-      </section>
-      <section>
-        <div className="container">
-          {postNodes && (
-            <BlogPostPreviewList
-              title="Latest blog posts"
-              nodes={postNodes}
-              browseMoreHref="/archive/"
-            />
-          )}
-        </div>
-      </section>
+        <LegislationTable />
+      </div>
     </>
   );
 };

@@ -1,136 +1,54 @@
-import React, { useState } from "react"; // eslint-disable-line no-unused-vars
+import React, { createContext, useContext } from "react"; // eslint-disable-line no-unused-vars
 import PortableText from "./portable-text";
-import InfoIcon from "./icons/info.svg";
-import mq from "../theme/media-queries";
 
-const Note = ({ mark, children }) => {
-  const [touched, setTouched] = useState(false);
+const NotesContext = createContext([]);
 
-  const toggleTouchedOnClick = (e) => {
-    e.stopPropagation();
-    return setTouched((prev) => !prev);
-  };
-  const toggleTouchedOnKeydown = (e) => {
-    /* TO-DO: Implement textbox properly
-      jsx-a11y/click-events-have-key-events,
-      jsx-a11y/no-static-element-interactions,
-      jsx-a11y/no-noninteractive-tabindex
-    */
-    console.log(e.which);
-  };
+/* The notes that the text of this block really uses, in the order of the text. */
+const getNotes = ({ children, markDefs }) => {
+  const usedKeys = [...new Set((children || []).flatMap(({ marks }) => marks || []))];
+  return usedKeys
+    .map((key) => (markDefs || []).find(({ _key }) => _key === key))
+    .filter((mark) => mark && mark._type === "note");
+};
+
+const getLabel = (notes, index) => (notes.length > 1 ? `Noot ${index + 1}` : "Noot");
+
+/* Shows a block of text, followed by its notes. */
+export const BlockWithNotes = ({ node, children }) => {
+  const notes = getNotes(node);
+  if (notes.length === 0) return children;
   return (
-    <span
-      role="textbox"
-      className={`note ${touched ? "note--touched" : ""}`}
-      onClick={toggleTouchedOnClick}
-      onKeyDown={toggleTouchedOnKeydown}
-      tabIndex="0"
-      css={{
-        borderBottom: "1px dashed #D9BF65",
-        transition: `border var(--transition-ease-in-out)`,
-        cursor: "help",
-        "& a": {
-          cursor: "pointer",
-        },
-        "&:hover": {
-          borderBottom: "1px solid #D9BF65",
-        },
-        "&:hover .note__text": {
-          border: "1px dashed #D9BF65",
-          borderRadius: "2px",
-          [mq("xl")]: {
-            border: "unset",
-          },
-        },
-        "&.note--touched .note__text": {
-          [mq("xl")]: {
-            border: "unset",
-            opacity: "1",
-            visibility: "visible",
-          },
-        },
-        [mq("xl")]: {
-          position: "relative",
-        },
-      }}
-    >
+    <NotesContext.Provider value={notes}>
       {children}
-      <span
-        css={{
-          color: "var(--color-text)",
-          position: "relative",
-          width: "16px",
-          height: "100%",
-          display: "inline-block",
-          "& svg": {
-            position: "absolute",
-            top: "-2.2rem",
-          },
-        }}
-      >
-        <InfoIcon />
-      </span>
-      <span
-        className="note__text"
-        css={{
-          "@media print": {
-            display: "none !important",
-          },
-          color: "var(--color-text)",
-          position: "absolute",
-          left: "700px",
-          fontSize: "1.2rem",
-          lineHeight: "2.1rem",
-          width: "100%",
-          maxWidth: "220px",
-          padding: "11px",
-          border: "1px dashed transparent",
-          transition: "border var(--transition-ease-in-out)",
-          [mq("xl")]: {
-            position: "fixed",
-            color: "#FEFBF4",
-            opacity: "0",
-            visibility: "hidden",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            background: "rgba(1, 1, 1, 0.9)",
-            borderRadius: "8px",
-            maxWidth: "360px",
-            transition: "opacity var(--transition-ease-in-out)",
-          },
-        }}
-      >
-        <span
+      {notes.map((note, index) => (
+        <aside
+          key={note._key}
+          aria-label={getLabel(notes, index)}
+          className="meta"
           css={{
-            "& span": {
-              display: "inline",
-            },
+            borderTop: "2px solid var(--color-secondary)",
+            paddingTop: "1rem",
+            margin: "0 0 2.4rem",
+            "li > &": { margin: "1rem 0 1.6rem" },
+            // A note of more than one block gets a wrapper: keep its text on the line of the label
+            "& > div": { display: "inline" },
           }}
         >
-          <button
-            css={{
-              display: "none",
-              [mq("xl")]: {
-                display: "inline",
-                position: "absolute",
-                right: "-0.5rem",
-                top: "-0.5rem",
-                background: "#D9BF65",
-                borderRadius: "50%",
-                height: "2.2rem",
-                width: "2.2rem",
-                textAlign: "center",
-                color: "#09192B",
-              },
-            }}
-            onClick={toggleTouchedOnClick}
-          >
-            X
-          </button>
-          <InfoIcon /> <PortableText blocks={mark.content} />
-        </span>
-      </span>
+          {getLabel(notes, index)}: <PortableText blocks={note.content} />
+        </aside>
+      ))}
+    </NotesContext.Provider>
+  );
+};
+
+/* The words in the text that a note belongs to. */
+const Note = ({ mark, children }) => {
+  const notes = useContext(NotesContext);
+  const number = notes.findIndex(({ _key }) => _key === mark._key) + 1;
+  return (
+    <span css={{ borderBottom: "1px dashed var(--color-secondary)" }}>
+      {children}
+      {notes.length > 1 && <sup css={{ fontSize: "0.7em", lineHeight: "0" }}>{number}</sup>}
     </span>
   );
 };
