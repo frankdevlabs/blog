@@ -4,10 +4,10 @@ import PortableText from "./portable-text";
 const NotesContext = createContext([]);
 
 /* The notes that the text of this block really uses, in the order of the text. */
-const getNotes = ({ children = [], markDefs = [] }) => {
-  const usedKeys = [...new Set(children.flatMap(({ marks = [] }) => marks))];
+const getNotes = ({ children, markDefs }) => {
+  const usedKeys = [...new Set((children || []).flatMap(({ marks }) => marks || []))];
   return usedKeys
-    .map((key) => markDefs.find(({ _key }) => _key === key))
+    .map((key) => (markDefs || []).find(({ _key }) => _key === key))
     .filter((mark) => mark && mark._type === "note");
 };
 
