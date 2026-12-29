@@ -30,6 +30,8 @@ export const BlockWithNotes = ({ node, children }) => {
             paddingTop: "1rem",
             margin: "0 0 2.4rem",
             "li > &": { margin: "1rem 0 1.6rem" },
+            // A note of more than one block gets a wrapper: keep its text on the line of the label
+            "& > div": { display: "inline" },
           }}
         >
           {getLabel(notes, index)}: <PortableText blocks={note.content} />
