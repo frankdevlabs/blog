@@ -6,6 +6,8 @@
 
 const { format, parseISO, isFuture } = require("date-fns");
 const nl = require("date-fns/locale/nl");
+const { DOSSIERS } = require("./src/data/dossiers");
+const { getDossierPath } = require("./src/lib/dossiers");
 const { OTHER_TOPIC, getTopic } = require("./src/lib/topics");
 
 const MAX_RELATED_POSTS = 4;
@@ -116,8 +118,19 @@ async function createBlogPostPages(graphql, actions) {
     });
 }
 
+function createDossierPages({ createPage }) {
+  DOSSIERS.filter(({ page }) => page).forEach((dossier) => {
+    createPage({
+      path: getDossierPath(dossier),
+      component: require.resolve("./src/templates/dossier.js"),
+      context: { dossierId: dossier.id, articles: dossier.page.articles },
+    });
+  });
+}
+
 exports.createPages = async ({ graphql, actions }) => {
   await createBlogPostPages(graphql, actions);
+  createDossierPages(actions);
 
   const { createRedirect } = actions;
   createRedirect({

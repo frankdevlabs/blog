@@ -7,20 +7,13 @@ import PageBand from "./page-band";
 import Portrait from "./portrait";
 import KeyPoints from "./key-points";
 import PostList from "./post-list";
-import { LEGISLATION } from "../data/legislation";
+import SidebarSection from "./sidebar-section";
+import DossierLink from "./dossier-link";
+import { DOSSIERS } from "../data/dossiers";
 
 /* "Cookies & advertenties" becomes "cookies & advertenties" in a sentence, but "AI" stays "AI". */
 const inSentence = (title) =>
   title === title.toUpperCase() ? title : title[0].toLowerCase() + title.slice(1);
-
-const SidebarSection = ({ title, children }) => (
-  <section css={{ borderTop: "4px solid var(--color-secondary)", paddingTop: "1.4rem" }}>
-    <h2 className="sidebar-title" css={{ marginBottom: "1.6rem" }}>
-      {title}
-    </h2>
-    {children}
-  </section>
-);
 
 const BlogPost = (props) => {
   useEffect(() => {
@@ -29,7 +22,7 @@ const BlogPost = (props) => {
   });
   const { title, topic, related, dateString, readingTimeInMinutes } = props;
   const url = process.env.GATSBY_HOME_PAGE + props.datedSlug;
-  const legislation = LEGISLATION.filter(({ topics }) => topic && topics.includes(topic.id));
+  const dossiers = DOSSIERS.filter(({ topics }) => topic && topics.includes(topic.id));
   return (
     <>
       <PageBand>
@@ -107,20 +100,15 @@ const BlogPost = (props) => {
               <PostList nodes={related} size="1.9rem" />
             </SidebarSection>
           )}
-          {legislation.length > 0 && (
-            <SidebarSection title="Wetgeving die ik volg">
-              {legislation.map((file) => (
-                <div key={file.href} css={{ marginBottom: "2rem" }}>
-                  <a
-                    className="post-link"
-                    href={file.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {file.title}
-                  </a>
+          {dossiers.length > 0 && (
+            <SidebarSection title="Digitale wetgeving die ik volg">
+              {dossiers.map((dossier) => (
+                <div key={dossier.id} css={{ marginBottom: "2rem" }}>
+                  <DossierLink dossier={dossier} className="post-link">
+                    {dossier.title}
+                  </DossierLink>
                   <p className="meta" css={{ marginTop: "0.3rem" }}>
-                    {file.status}. {file.detail}
+                    {dossier.status}. {dossier.summary}
                   </p>
                 </div>
               ))}
