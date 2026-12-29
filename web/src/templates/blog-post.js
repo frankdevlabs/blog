@@ -6,21 +6,14 @@ import BlogPost from "../components/blog-post";
 import Seo from "../components/seo";
 
 export const query = graphql`
-  query BlogPostTemplateQuery($id: String!) {
+  query BlogPostTemplateQuery($id: String!, $relatedIds: [String!]!) {
     post: sanityPost(id: { eq: $id }) {
       id
       readingTimeInMinutes
       publishedAt
       dateString
       datedSlug
-      categories {
-        _id
-        title
-      }
-      mainImage {
-        alt
-        caption
-      }
+      keyPoints
       title
       slug {
         current
@@ -29,16 +22,27 @@ export const query = graphql`
       _rawBody(resolveReferences: { maxDepth: 8 })
       _rawIntro(resolveReferences: { maxDepth: 5 })
       mainImage {
+        alt
         asset {
           gatsbyImageData(fit: FILLMAX, placeholder: DOMINANT_COLOR, width: 1200)
         }
+      }
+    }
+    related: allSanityPost(filter: { id: { in: $relatedIds } }, sort: { publishedAt: DESC }) {
+      nodes {
+        id
+        title
+        externalUrl
+        datedSlug
+        dateString
+        readingTimeInMinutes
       }
     }
   }
 `;
 
 const BlogPostTemplate = (props) => {
-  const { data, errors } = props;
+  const { data, errors, pageContext } = props;
   const post = data && data.post;
   return (
     <>
@@ -47,7 +51,7 @@ const BlogPostTemplate = (props) => {
           <GraphQLErrorList errors={errors} />
         </div>
       )}
-      {post && <BlogPost {...post} />}
+      {post && <BlogPost {...post} topic={pageContext.topic} related={data.related.nodes} />}
     </>
   );
 };
@@ -63,8 +67,8 @@ export const Head = (props) => {
           title={post.title || "Untitled"}
           description={toPlainText(post._rawExcerpt)}
           image={{
-            url: post.mainImage.asset?.gatsbyImageData?.images?.fallback?.src,
-            alt: post.mainImage.alt,
+            url: post.mainImage?.asset?.gatsbyImageData?.images?.fallback?.src,
+            alt: post.mainImage?.alt,
           }}
           type="article"
           path={post.datedSlug}

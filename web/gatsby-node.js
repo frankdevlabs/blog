@@ -5,7 +5,10 @@
  */
 
 const { format, parseISO, isFuture } = require("date-fns");
-const { nl } = require("date-fns/locale/nl");
+const nl = require("date-fns/locale/nl");
+const { OTHER_TOPIC, getTopic } = require("./src/lib/topics");
+
+const MAX_RELATED_POSTS = 4;
 
 /*
   The createResolvers API allows us to extend the GraphQL schema and
@@ -60,7 +63,10 @@ async function createBlogPostPages(graphql, actions) {
   const { createPage } = actions;
   const result = await graphql(`
     {
-      allSanityPost(filter: { slug: { current: { ne: null } }, publishedAt: { ne: null } }) {
+      allSanityPost(
+        filter: { slug: { current: { ne: null } }, publishedAt: { ne: null } }
+        sort: { publishedAt: DESC }
+      ) {
         edges {
           node {
             id
@@ -69,6 +75,9 @@ async function createBlogPostPages(graphql, actions) {
               current
             }
             externalUrl
+            categories {
+              title
+            }
           }
         }
       }
@@ -77,20 +86,31 @@ async function createBlogPostPages(graphql, actions) {
 
   if (result.errors) throw result.errors;
 
-  const postEdges = (result.data.allSanityPost || {}).edges || [];
+  const postEdges = ((result.data.allSanityPost || {}).edges || []).filter(
+    (edge) => !isFuture(parseISO(edge.node.publishedAt)),
+  );
 
   postEdges
-    .filter((edge) => !isFuture(parseISO(edge.node.publishedAt)))
     .filter((edge) => !edge.node.externalUrl)
     .forEach((edge) => {
       const { id, slug = {}, publishedAt } = edge.node;
       const dateSegment = format(parseISO(publishedAt), "yyyy/MM");
       const path = `/blog/${dateSegment}/${slug.current}/`;
 
+      const topic = getTopic(edge.node);
+      const relatedIds = postEdges
+        .filter(({ node }) => node.id !== id && getTopic(node).id === topic.id)
+        .slice(0, MAX_RELATED_POSTS)
+        .map(({ node }) => node.id);
+
       createPage({
         path,
         component: require.resolve("./src/templates/blog-post.js"),
-        context: { id },
+        context: {
+          id,
+          relatedIds,
+          topic: topic.id === OTHER_TOPIC.id ? null : { id: topic.id, title: topic.title },
+        },
         ownerNodeId: id,
       });
     });
@@ -114,6 +134,7 @@ exports.createSchemaCustomization = ({ actions }) => {
   const typeDefs = `
     type SanityPost implements Node {
       externalUrl: String
+      keyPoints: [String]
     }
   `;
 

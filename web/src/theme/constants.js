@@ -19,6 +19,31 @@ export const COLORS = {
     light: "rgba(9, 25, 43, 0.09)",
     dark: "#D9BF65",
   },
+  /* Lines between list items, table rows and page parts. */
+  line: {
+    light: "rgba(9, 25, 43, 0.16)",
+    dark: "rgba(254, 251, 244, 0.2)",
+  },
+  /* Secondary text, such as dates. */
+  muted: {
+    light: "#4A5563",
+    dark: "#B4BCC6",
+  },
+  /* A gold that is dark enough to read on the light background. */
+  accent: {
+    light: "#735C13",
+    dark: "#D9BF65",
+  },
+  /* Background of the summary box. */
+  tint: {
+    light: "#F6EED6",
+    dark: "#0E2845",
+  },
+  /* Background of the band at the top of every page. */
+  band: {
+    light: "#09192B",
+    dark: "#0E2845",
+  },
   scrollbarColor: {
     light: "auto",
     dark: "var(--color-borderColor) var(--color-background)",

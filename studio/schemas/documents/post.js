@@ -60,6 +60,8 @@ export default defineType({
       name: 'categories',
       type: 'array',
       title: 'Categories',
+      description:
+        'The homepage groups posts by the category titles AI, Privacyrecht, Cookies & advertenties and Server-side tagging. The first match counts.',
       of: [
         {
           type: 'reference',
@@ -70,10 +72,18 @@ export default defineType({
       ],
     }),
     defineField({
+      name: 'keyPoints',
+      type: 'array',
+      title: 'In het kort',
+      description:
+        'Two to four points with the conclusion. They end up in a box above the article. Without points there is no box.',
+      of: [{ type: 'string' }],
+    }),
+    defineField({
       name: 'intro',
       type: 'bodyPortableText',
       title: 'Introduction',
-      description: 'This the introduction of the subject (above the image)',
+      description: 'This the introduction of the subject (in the band below the title)',
     }),
     defineField({
       name: 'body',

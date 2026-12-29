@@ -83,12 +83,6 @@ module.exports = {
       options: {
         preloaders: [
           {
-            href: "/fonts/ubuntu-v20-latin-300.woff",
-            as: "font",
-            type: "font/woff",
-            crossOrigin: "true",
-          },
-          {
             href: "/fonts/ubuntu-v20-latin-regular.woff",
             as: "font",
             type: "font/woff",
@@ -107,9 +101,9 @@ module.exports = {
             crossOrigin: "true",
           },
           {
-            href: "/fonts/raleway-v28-latin-300.woff",
+            href: "/fonts/raleway-latin-500.woff2",
             as: "font",
-            type: "font/woff",
+            type: "font/woff2",
             crossOrigin: "true",
           },
         ],

@@ -2,16 +2,16 @@ import React from "react"; // eslint-disable-line no-unused-vars
 
 const ReadMore = (props) => {
   return (
-    <section>
-      <div
-        className="container"
-        css={{
-          maxWidth: "688px",
-        }}
-      >
-        <h3 className="heading-3">Meer lezen?</h3>
-        {props.children}
-      </div>
+    <section
+      css={{
+        maxWidth: "688px",
+        borderTop: "1px solid var(--color-line)",
+        paddingTop: "2.6rem",
+        marginTop: "4rem",
+      }}
+    >
+      <h2 className="sidebar-title">Meer lezen?</h2>
+      {props.children}
     </section>
   );
 };

@@ -11,22 +11,11 @@ const Figure = ({ node }) => {
   return (
     <figure
       css={{
-        margin: "3.7rem 0",
+        margin: "3.2rem 0",
       }}
     >
       <GatsbyImage image={fluidProps} alt={node.alt} />
-      <figcaption
-        css={{
-          fontSize: "1.4rem",
-          fontStyle: "normal",
-          fontWeight: "300",
-          lineHeight: "2.2rem",
-          letterSpacing: "0em",
-          textAlign: "center",
-        }}
-      >
-        {node.caption}
-      </figcaption>
+      {node.caption && <figcaption>{node.caption}</figcaption>}
     </figure>
   );
 };

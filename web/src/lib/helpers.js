@@ -1,5 +1,5 @@
 const { isFuture, format, parseISO } = require("date-fns");
-const { nl } = require("date-fns/locale/nl");
+const nl = require("date-fns/locale/nl");
 
 module.exports.mapEdgesToNodes = function (data) {
   if (!data.edges) return [];
