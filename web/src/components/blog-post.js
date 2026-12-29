@@ -39,7 +39,7 @@ const BlogPost = (props) => {
               <Link
                 className="anchor"
                 to={`/#${topic.id}`}
-                css={{ color: "var(--color-accent)", fontWeight: "500" }}
+                css={{ fontWeight: "500", "&:link, &:visited": { color: "var(--color-accent)" } }}
               >
                 {topic.title}
               </Link>
