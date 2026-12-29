@@ -7,7 +7,7 @@ import Note, { BlockWithNotes } from "./note";
 
 const BlockRenderer = (props) => {
   const { style = "normal" } = props.node;
-  if (style === "normal-note") return <span>{props.children} </span>;
+  if (style === "normal-note") return <p>{props.children}</p>;
 
   if (/^h\d/.test(style)) {
     return (
