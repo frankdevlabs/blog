@@ -11,7 +11,7 @@
     "build": "SANITY_AUTH_TOKEN=$SANITY_DEPLOY_STUDIO_TOKEN node scripts/deploy-graphql.js && sanity build",
     "lint": "node ../node_modules/eslint/bin/eslint.js .",
     "lint:fix": "node ../node_modules/eslint/bin/eslint.js . --fix",
-    "test": "sanity schema validate"
+    "test": "sanity schema validate && node --test \"test/*.test.mjs\""
   },
   "dependencies": {
     "@sanity/cli": "^8.45.2",
