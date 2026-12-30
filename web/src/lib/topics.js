@@ -53,6 +53,7 @@ const TOPICS = [
       "server-side-tagging-als-oplossing-voor-schrems-ii-ga",
     ],
   },
+  { id: "cybersecurity", title: "Cybersecurity", posts: [] },
 ];
 
 /* Posts that match no topic still have to show up on the homepage. */
@@ -72,10 +73,16 @@ const getTopic = ({ categories, externalUrl, slug }) => {
   );
 };
 
+/* The ids of the topics that these Sanity categories stand for. A dossier picks its topics this way. */
+const getTopicIds = (categories) => {
+  const titles = (categories || []).filter(Boolean).map(({ title }) => normalize(title));
+  return TOPICS.filter(({ title }) => titles.includes(normalize(title))).map(({ id }) => id);
+};
+
 /* Returns the topics that have posts, each with its own posts in the order they came in. */
 const groupByTopic = (nodes) =>
   [...TOPICS, OTHER_TOPIC]
     .map(({ id, title }) => ({ id, title, nodes: nodes.filter((n) => getTopic(n).id === id) }))
     .filter((topic) => topic.nodes.length > 0);
 
-module.exports = { OTHER_TOPIC, getTopic, groupByTopic };
+module.exports = { OTHER_TOPIC, getTopic, getTopicIds, groupByTopic };

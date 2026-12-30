@@ -6,11 +6,14 @@
 
 const { format, parseISO, isFuture } = require("date-fns");
 const { nl } = require("date-fns/locale");
-const { DOSSIERS } = require("./src/data/dossiers");
-const { getDossierPath } = require("./src/lib/dossiers");
-const { OTHER_TOPIC, getTopic } = require("./src/lib/topics");
+const { getDossierPath, getToday } = require("./src/lib/dossiers");
+const { OTHER_TOPIC, getTopic, getTopicIds } = require("./src/lib/topics");
 
 const MAX_RELATED_POSTS = 4;
+
+/* The date of this build. The pages with dossiers use it to tell what is over and what is next. */
+const TODAY = getToday();
+const PAGES_WITH_DOSSIERS = ["/", "/dossiers/"];
 
 /*
   The createResolvers API allows us to extend the GraphQL schema and
@@ -47,6 +50,7 @@ exports.createResolvers = async ({ createResolvers }) => {
       datedSlug: {
         type: "String",
         resolve(source) {
+          if (!source.publishedAt || !source.slug) return null;
           const dateSegment = format(parseISO(source.publishedAt), "yyyy/MM", { locale: nl });
           return `/blog/${dateSegment}/${source.slug.current}/`;
         },
@@ -54,6 +58,7 @@ exports.createResolvers = async ({ createResolvers }) => {
       dateString: {
         type: "String",
         resolve(source) {
+          if (!source.publishedAt) return null;
           return format(parseISO(source.publishedAt), "d MMMM yyyy", { locale: nl });
         },
       },
@@ -61,7 +66,7 @@ exports.createResolvers = async ({ createResolvers }) => {
   });
 };
 
-async function createBlogPostPages(graphql, actions) {
+async function createBlogPostPages(graphql, actions, dossiers) {
   const { createPage } = actions;
   const result = await graphql(`
     {
@@ -105,12 +110,17 @@ async function createBlogPostPages(graphql, actions) {
         .slice(0, MAX_RELATED_POSTS)
         .map(({ node }) => node.id);
 
+      const dossierIds = dossiers
+        .filter(({ topics }) => getTopicIds(topics).includes(topic.id))
+        .map((dossier) => dossier.id);
+
       createPage({
         path,
         component: require.resolve("./src/templates/blog-post.js"),
         context: {
           id,
           relatedIds,
+          dossierIds,
           topic: topic.id === OTHER_TOPIC.id ? null : { id: topic.id, title: topic.title },
         },
         ownerNodeId: id,
@@ -118,19 +128,41 @@ async function createBlogPostPages(graphql, actions) {
     });
 }
 
-function createDossierPages({ createPage }) {
-  DOSSIERS.filter(({ page }) => page).forEach((dossier) => {
+/* Makes a page for each published dossier, and returns the dossiers with their topics. */
+async function createDossierPages(graphql, { createPage }) {
+  const result = await graphql(`
+    {
+      allSanityDossier(filter: { slug: { current: { ne: null } } }, sort: { order: ASC }) {
+        nodes {
+          id
+          slug {
+            current
+          }
+          topics {
+            title
+          }
+        }
+      }
+    }
+  `);
+
+  if (result.errors) throw result.errors;
+
+  const dossiers = result.data.allSanityDossier.nodes;
+  dossiers.forEach((dossier) => {
     createPage({
       path: getDossierPath(dossier),
       component: require.resolve("./src/templates/dossier.js"),
-      context: { dossierId: dossier.id, articles: dossier.page.articles },
+      context: { id: dossier.id, today: TODAY },
+      ownerNodeId: dossier.id,
     });
   });
+  return dossiers;
 }
 
 exports.createPages = async ({ graphql, actions }) => {
-  await createBlogPostPages(graphql, actions);
-  createDossierPages(actions);
+  const dossiers = await createDossierPages(graphql, actions);
+  await createBlogPostPages(graphql, actions, dossiers);
 
   const { createRedirect } = actions;
   createRedirect({
@@ -139,6 +171,13 @@ exports.createPages = async ({ graphql, actions }) => {
     isPermanent: true,
     force: true,
   });
+};
+
+/* The pages in src/pages that show dossiers get the date of the build as well. */
+exports.onCreatePage = ({ page, actions }) => {
+  if (!PAGES_WITH_DOSSIERS.includes(page.path) || page.context.today) return;
+  actions.deletePage(page);
+  actions.createPage({ ...page, context: { ...page.context, today: TODAY } });
 };
 
 exports.createSchemaCustomization = ({ actions }) => {

@@ -177,7 +177,11 @@ module.exports = {
     "gatsby-plugin-image",
     "gatsby-plugin-sharp",
     "gatsby-transformer-sharp",
-    "gatsby-plugin-sitemap",
+    {
+      resolve: "gatsby-plugin-sitemap",
+      // The page that shows drafts inside the Studio holds no content of its own
+      options: { excludes: ["/voorvertoning/"] },
+    },
     "gatsby-plugin-robots-txt",
   ],
   adapter: adapter({

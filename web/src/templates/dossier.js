@@ -2,52 +2,91 @@ import React from "react"; // eslint-disable-line no-unused-vars
 import { graphql } from "gatsby";
 import Dossier from "../components/dossier";
 import Seo from "../components/seo";
-import { AS_OF, DOSSIERS } from "../data/dossiers";
-import { AS_OF_LABEL, getDossierPath } from "../lib/dossiers";
+import { toView } from "../lib/dossiers";
 
 export const query = graphql`
-  query DossierTemplateQuery($articles: [String!]!) {
-    articles: allSanityPost(
-      filter: { slug: { current: { in: $articles } } }
-      sort: { publishedAt: DESC }
-    ) {
-      nodes {
+  query DossierTemplateQuery($id: String!) {
+    dossier: sanityDossier(id: { eq: $id }) {
+      ...DossierCard
+      officialId
+      seoTitle
+      seoDescription
+      lead
+      routeHeading
+      routeExplanation
+      routeSteps {
+        proposal
+        council
+        parliament
+        negotiation
+        adopted
+        applicable
+      }
+      keyPoints
+      audiences {
+        _key
+        title
+        text
+      }
+      changesHeading
+      changesIntro
+      changes {
+        _key
+        title
+        href
+        positions {
+          _key
+          label
+          date
+          text
+        }
+      }
+      timeline {
+        isMilestone
+      }
+      _rawBody(resolveReferences: { maxDepth: 8 })
+      articles {
         id
         title
         externalUrl
+        publishedAt
         datedSlug
         dateString
         readingTimeInMinutes
+      }
+      related {
+        id
+        title
+        slug {
+          current
+        }
+        status
+        summary
+      }
+      sources {
+        _key
+        title
+        href
+      }
+    }
+    terms: allSanityTerm {
+      nodes {
+        _id
+        title
+        variants
+        explanation
       }
     }
   }
 `;
 
-const findDossier = (id) => DOSSIERS.find((dossier) => dossier.id === id);
+const DossierTemplate = ({ data, pageContext }) => (
+  <Dossier {...toView(data.dossier, { today: pageContext.today, terms: data.terms.nodes })} />
+);
 
-const DossierTemplate = ({ data, pageContext }) => {
-  const dossier = findDossier(pageContext.dossierId);
-  return (
-    <Dossier
-      {...dossier}
-      path={getDossierPath(dossier)}
-      articles={data.articles.nodes}
-      asOf={AS_OF}
-      asOfLabel={AS_OF_LABEL}
-    />
-  );
-};
-
-export const Head = ({ pageContext }) => {
-  const dossier = findDossier(pageContext.dossierId);
-  return (
-    <Seo
-      title={dossier.page.title}
-      description={dossier.page.description}
-      contentType="article"
-      path={getDossierPath(dossier)}
-    />
-  );
+export const Head = ({ data, pageContext }) => {
+  const { pageTitle, seoDescription, path } = toView(data.dossier, { today: pageContext.today });
+  return <Seo title={pageTitle} description={seoDescription} contentType="article" path={path} />;
 };
 
 export default DossierTemplate;

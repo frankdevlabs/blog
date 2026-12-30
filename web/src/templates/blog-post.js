@@ -1,12 +1,13 @@
 import React from "react"; // eslint-disable-line no-unused-vars
 import { graphql } from "gatsby";
+import { toLink } from "../lib/dossiers";
 import { toPlainText } from "../lib/helpers";
 import GraphQLErrorList from "../components/graphql-error-list";
 import BlogPost from "../components/blog-post";
 import Seo from "../components/seo";
 
 export const query = graphql`
-  query BlogPostTemplateQuery($id: String!, $relatedIds: [String!]!) {
+  query BlogPostTemplateQuery($id: String!, $relatedIds: [String!]!, $dossierIds: [String!]!) {
     post: sanityPost(id: { eq: $id }) {
       id
       readingTimeInMinutes
@@ -38,6 +39,17 @@ export const query = graphql`
         readingTimeInMinutes
       }
     }
+    dossiers: allSanityDossier(filter: { id: { in: $dossierIds } }, sort: { order: ASC }) {
+      nodes {
+        id
+        title
+        slug {
+          current
+        }
+        status
+        summary
+      }
+    }
   }
 `;
 
@@ -51,7 +63,14 @@ const BlogPostTemplate = (props) => {
           <GraphQLErrorList errors={errors} />
         </div>
       )}
-      {post && <BlogPost {...post} topic={pageContext.topic} related={data.related.nodes} />}
+      {post && (
+        <BlogPost
+          {...post}
+          topic={pageContext.topic}
+          related={data.related.nodes}
+          dossiers={data.dossiers.nodes.map(toLink)}
+        />
+      )}
     </>
   );
 };
