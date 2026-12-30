@@ -8,24 +8,23 @@
   "scripts": {
     "dev": "sanity dev",
     "format": "prettier --write \"**/*.js\"",
-    "prebuild": "npm install -g @sanity/cli",
-    "build": "SANITY_AUTH_TOKEN=$SANITY_DEPLOY_STUDIO_TOKEN sanity graphql deploy --playground && sanity build",
+    "build": "SANITY_AUTH_TOKEN=$SANITY_DEPLOY_STUDIO_TOKEN node scripts/deploy-graphql.js && sanity build",
     "lint": "node ../node_modules/eslint/bin/eslint.js .",
     "lint:fix": "node ../node_modules/eslint/bin/eslint.js . --fix",
-    "test": "sanity check"
+    "test": "sanity schema validate"
   },
   "dependencies": {
-    "@sanity/cli": "^3.20.2",
-    "@sanity/code-input": "^4.1.1",
-    "@sanity/dashboard": "^3.1.6",
-    "date-fns": "^2.30.0",
+    "@sanity/cli": "^8.45.2",
+    "@sanity/code-input": "^8.0.4",
+    "@sanity/dashboard": "^7.0.3",
+    "date-fns": "^4.4.0",
     "prop-types": "^15.8.1",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-icons": "^4.12.0",
-    "sanity": "^3.20.2",
-    "sanity-plugin-dashboard-widget-document-list": "^1.0.1",
-    "sanity-plugin-dashboard-widget-netlify": "^2.0.1",
-    "styled-components": "^5.3.11"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "sanity": "^7.1.0",
+    "sanity-plugin-dashboard-widget-document-list": "^4.0.3",
+    "sanity-plugin-dashboard-widget-netlify": "^4.0.3",
+    "styled-components": "^6.7.0"
   }
 }
