@@ -1,0 +1,34 @@
+# Builds the live website every morning.
+#
+# The dossier pages work out from the date of the build which moments are over and what the next
+# step is. Without a daily build those dates would stand still until someone publishes something.
+#
+# The website is built by Cloudflare Pages. This workflow only asks it to start: it calls the deploy
+# hook of the Pages project "blog" (Settings > Build > Add deploy hook, branch main). Anyone who has
+# that address can start a build, so it is kept as the repository secret CLOUDFLARE_DEPLOY_HOOK.
+#
+# GitHub switches a scheduled workflow off after 60 days without activity in the repository. It then
+# sends a mail, and one click in the Actions tab switches it on again.
+name: Daily build
+
+on:
+  schedule:
+    # 04:17 UTC: early in the morning in the Netherlands, summer and winter
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Cloudflare Pages to build the website
+        env:
+          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::error::The secret CLOUDFLARE_DEPLOY_HOOK is not set."
+            exit 1
+          fi
+          curl --fail --silent --show-error --request POST "$DEPLOY_HOOK" > /dev/null

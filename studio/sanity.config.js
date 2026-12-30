@@ -6,6 +6,7 @@ import { netlifyWidget } from 'sanity-plugin-dashboard-widget-netlify'
 import { schemaTypes } from './schemas'
 import { documentListWidget } from 'sanity-plugin-dashboard-widget-document-list'
 import { codeInput } from '@sanity/code-input'
+import DossierPreview from './components/DossierPreview'
 
 import {
   MdSettings,
@@ -38,6 +39,14 @@ export default defineConfig({
     structureTool({
       name: 'desk',
       title: 'Desk',
+      // A dossier has a second tab that shows the page as the website will show it
+      defaultDocumentNode: (S, { schemaType }) =>
+        schemaType === 'dossier'
+          ? S.document().views([
+              S.view.form(),
+              S.view.component(DossierPreview).title('Voorvertoning'),
+            ])
+          : S.document(),
       structure: (S) =>
         S.list()
           .title('Content')

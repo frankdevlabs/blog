@@ -8,6 +8,7 @@ require("dotenv").config({
 
 const { getBlogUrl, toPlainText } = require("./src/lib/helpers");
 const clientConfig = require("./client-config");
+const studioOrigins = require("./studio-origins");
 
 const isProd = process.env.NODE_ENV === "production";
 const path = require("path");
@@ -21,6 +22,20 @@ module.exports = {
   flags: {
     DEV_SSR: process.env.DEV_SSR || false,
   },
+  // Every page refuses to be shown in a frame (x-frame-options: DENY, a default of Gatsby). The page
+  // that shows drafts inside the Studio is the exception, and only for the Studio: a browser that
+  // gets frame-ancestors follows it and ignores x-frame-options.
+  headers: [
+    {
+      source: "/voorvertoning/*",
+      headers: [
+        {
+          key: "content-security-policy",
+          value: `frame-ancestors 'self' ${studioOrigins.join(" ")}`.trim(),
+        },
+      ],
+    },
+  ],
   plugins: [
     "gatsby-plugin-emotion",
     {
