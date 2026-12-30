@@ -1,6 +1,6 @@
 // sanity.config.js
 import { defineConfig } from 'sanity'
-import { deskTool } from 'sanity/desk'
+import { structureTool } from 'sanity/structure'
 import { dashboardTool, projectUsersWidget, projectInfoWidget } from '@sanity/dashboard'
 import { netlifyWidget } from 'sanity-plugin-dashboard-widget-netlify'
 import { schemaTypes } from './schemas'
@@ -19,7 +19,7 @@ export default defineConfig({
   dataset: dataset,
   basePath: '/', // URL path to the studio when deployed
   plugins: [
-    deskTool({
+    structureTool({
       name: 'desk',
       title: 'Desk',
       structure: (S) =>
