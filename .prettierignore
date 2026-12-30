@@ -1,0 +1,5 @@
+node_modules
+web/public
+web/.cache
+studio/dist
+studio/.sanity

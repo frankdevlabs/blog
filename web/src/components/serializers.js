@@ -1,4 +1,4 @@
-import React from "react"; // eslint-disable-line no-unused-vars
+import React from "react";
 import BlockContent from "@sanity/block-content-to-react";
 import { Link } from "gatsby";
 import Figure from "./figure";
@@ -54,10 +54,8 @@ const ListItemRenderer = ({ node, children }) => (
 
 const serializers = {
   types: {
-    // eslint-disable-next-line react/display-name
     authorReference: ({ node }) => <span>{node.author.name}</span>,
     mainImage: Figure,
-    // eslint-disable-next-line react/display-name
     codesnippet: (props) => (
       <div className="code-container">
         <pre
@@ -73,7 +71,6 @@ const serializers = {
   },
   listItem: ListItemRenderer,
   marks: {
-    // eslint-disable-next-line react/display-name
     internalLink: ({ children, mark }) => {
       if (mark.reference && mark.reference.slug && mark.reference._type === "post") {
         return (
@@ -94,7 +91,6 @@ const serializers = {
         </>
       );
     },
-    // eslint-disable-next-line react/display-name
     link: ({ mark, children }) => {
       return (
         <a target="_blank" rel="noopener noreferrer external" className="anchor" href={mark.href}>
@@ -102,7 +98,6 @@ const serializers = {
         </a>
       );
     },
-    // eslint-disable-next-line react/display-name
     note: ({ mark, children }) => {
       return <Note mark={mark}>{children}</Note>;
     },

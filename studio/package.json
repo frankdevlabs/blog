@@ -7,10 +7,11 @@
   "license": "MIT",
   "scripts": {
     "dev": "sanity dev",
-    "format": "prettier-eslint --write \"**/*.js\" \"!node_modules/**\"",
+    "format": "prettier --write \"**/*.js\"",
     "prebuild": "npm install -g @sanity/cli",
     "build": "SANITY_AUTH_TOKEN=$SANITY_DEPLOY_STUDIO_TOKEN sanity graphql deploy --playground && sanity build",
-    "lint": "eslint . --fix",
+    "lint": "node ../node_modules/eslint/bin/eslint.js .",
+    "lint:fix": "node ../node_modules/eslint/bin/eslint.js . --fix",
     "test": "sanity check"
   },
   "dependencies": {

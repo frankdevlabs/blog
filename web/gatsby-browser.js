@@ -20,10 +20,11 @@ export const onClientEntry = () => {
  * The tracking script automatically handles route changes via history API,
  * but this hook is available for custom logic if needed
  */
-export const onRouteUpdate = ({ location, prevLocation }) => {
+export const onRouteUpdate = () => {
   // Pageviews are tracked automatically by the tracking script
   // which monitors history.pushState and history.replaceState
-  // This function is included for reference if you need custom logic
+  // This function is included for reference if you need custom logic.
+  // Gatsby passes { location, prevLocation } to it.
 };
 
 /**
@@ -40,8 +41,7 @@ function loadTrackingScript() {
   const script = document.createElement("script");
 
   // Load from environment variable (defaults to production URL)
-  script.src =
-    process.env.GATSBY_ANALYTICS_URL || "https://analytics.franksblog.nl/fb-a7k2.js";
+  script.src = process.env.GATSBY_ANALYTICS_URL || "https://analytics.franksblog.nl/fb-a7k2.js";
 
   script.async = true;
   script.defer = true;
