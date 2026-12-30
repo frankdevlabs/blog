@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react"; // eslint-disable-line no-unused-vars
 import Dossier from "../components/dossier";
+import STUDIO_ORIGINS from "../../studio-origins";
 import { fromStudio, getToday, toView } from "../lib/dossiers";
 
 /**
@@ -8,14 +9,9 @@ import { fromStudio, getToday, toView } from "../lib/dossiers";
  * The tab "Voorvertoning" of a dossier in the Studio loads this page in a frame and sends the draft
  * to it. The draft never leaves the browser, so this page needs no key and holds no content itself.
  *
- * Only messages from the Studio are drawn. Its addresses are in GATSBY_STUDIO_ORIGINS, separated by
- * commas. Without that setting the page draws nothing.
+ * Only messages from the Studio are drawn: its addresses are in studio-origins.js. The same list
+ * decides who may show this page in a frame (see gatsby-config.js).
  */
-const STUDIO_ORIGINS = (process.env.GATSBY_STUDIO_ORIGINS || "")
-  .split(",")
-  .map((origin) => origin.trim().replace(/\/$/, ""))
-  .filter(Boolean);
-
 const PreviewPage = () => {
   const [view, setView] = useState(null);
 
@@ -27,10 +23,20 @@ const PreviewPage = () => {
         toView(fromStudio(data.document, data.linked), { today: getToday(), terms: data.terms }),
       );
     };
+    // The other pages of the website refuse to be shown in a frame, so a link to them would leave
+    // the frame empty. Links to other websites open in a new tab and keep working.
+    const onClick = (event) => {
+      const link = event.target.closest && event.target.closest("a");
+      if (window.parent !== window && link && link.target !== "_blank") event.preventDefault();
+    };
     window.addEventListener("message", onMessage);
+    document.addEventListener("click", onClick, true);
     // Tells the Studio that the page can take a draft. The message itself holds nothing.
     if (window.parent !== window) window.parent.postMessage({ type: "dossier-preview-ready" }, "*");
-    return () => window.removeEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      document.removeEventListener("click", onClick, true);
+    };
   }, []);
 
   if (view) return <Dossier {...view} />;
