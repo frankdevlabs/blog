@@ -1,5 +1,5 @@
 import React, { createElement } from "react"; // eslint-disable-line no-unused-vars
-import Terser from "terser";
+import { minify_sync } from "terser";
 import { CacheProvider } from "@emotion/react";
 import { createMyCache } from "./src/theme/emotion-cache";
 import Layout from "./src/containers/layout";
@@ -62,7 +62,7 @@ const DarkThemeScriptTag = () => {
 
   let calledFunction = `(${boundFn})()`;
 
-  calledFunction = Terser.minify(calledFunction).code;
+  calledFunction = minify_sync(calledFunction).code;
 
   return <script dangerouslySetInnerHTML={{ __html: calledFunction }} />;
 };

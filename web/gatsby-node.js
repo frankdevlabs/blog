@@ -5,7 +5,7 @@
  */
 
 const { format, parseISO, isFuture } = require("date-fns");
-const nl = require("date-fns/locale/nl");
+const { nl } = require("date-fns/locale");
 const { DOSSIERS } = require("./src/data/dossiers");
 const { getDossierPath } = require("./src/lib/dossiers");
 const { OTHER_TOPIC, getTopic } = require("./src/lib/topics");
