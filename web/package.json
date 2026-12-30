@@ -11,7 +11,7 @@
     "lint": "node ../node_modules/eslint/bin/eslint.js .",
     "lint:fix": "node ../node_modules/eslint/bin/eslint.js . --fix",
     "format": "prettier --write \"**/*.js\"",
-    "test": "echo \"Write tests! -> https://gatsby.app/unit-testing\""
+    "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",

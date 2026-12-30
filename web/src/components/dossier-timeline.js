@@ -48,21 +48,16 @@ const TimelineItem = ({ kind, label, text }) => (
   </li>
 );
 
-/* `asOf` is the date of the texts, not the date of today, because the page only changes when
-   someone updates it. */
-const DossierTimeline = ({ events, asOf, asOfLabel }) => (
+/* `today` is the date on which the website was built: that date decides what is over. */
+const DossierTimeline = ({ past, future, today }) => (
   <ol css={{ listStyle: "none" }}>
-    {events
-      .filter(({ date }) => date <= asOf)
-      .map((event) => (
-        <TimelineItem key={event.date} kind="past" {...event} />
-      ))}
-    <TimelineItem kind="now" label={`Stand op ${asOfLabel}`} />
-    {events
-      .filter(({ date }) => date > asOf)
-      .map((event) => (
-        <TimelineItem key={event.date} kind="future" {...event} />
-      ))}
+    {past.map(({ key, ...moment }) => (
+      <TimelineItem key={key} kind="past" {...moment} />
+    ))}
+    <TimelineItem kind="now" label={`Stand op ${today}`} />
+    {future.map(({ key, ...moment }) => (
+      <TimelineItem key={key} kind="future" {...moment} />
+    ))}
   </ol>
 );
 

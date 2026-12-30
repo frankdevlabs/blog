@@ -7,6 +7,7 @@ import {
 } from "../lib/helpers";
 import GraphQLErrorList from "../components/graphql-error-list";
 import Seo from "../components/seo";
+import { toCard } from "../lib/dossiers";
 import { groupByTopic } from "../lib/topics";
 import PageBand from "../components/page-band";
 import Portrait from "../components/portrait";
@@ -43,6 +44,14 @@ export const query = graphql`
             current
           }
         }
+      }
+    }
+    dossiers: allSanityDossier(
+      filter: { showOnHomepage: { eq: true }, slug: { current: { ne: null } } }
+      sort: { order: ASC }
+    ) {
+      nodes {
+        ...DossierCard
       }
     }
   }
@@ -129,7 +138,9 @@ const IndexPage = (props) => {
             <TopicSection key={topic.id} {...topic} />
           ))}
         </div>
-        <DossierList />
+        <DossierList
+          dossiers={data.dossiers.nodes.map((dossier) => toCard(dossier, props.pageContext.today))}
+        />
       </div>
     </>
   );

@@ -8,8 +8,7 @@ import Portrait from "./portrait";
 import KeyPoints from "./key-points";
 import PostList from "./post-list";
 import SidebarSection from "./sidebar-section";
-import DossierLink from "./dossier-link";
-import { DOSSIERS } from "../data/dossiers";
+import DossierLinks from "./dossier-links";
 
 /* "Cookies & advertenties" becomes "cookies & advertenties" in a sentence, but "AI" stays "AI". */
 const inSentence = (title) =>
@@ -20,9 +19,8 @@ const BlogPost = (props) => {
     // call the highlightAll() function to style our code blocks
     Prism.highlightAll();
   });
-  const { title, topic, related, dateString, readingTimeInMinutes } = props;
+  const { title, topic, related, dossiers, dateString, readingTimeInMinutes } = props;
   const url = process.env.GATSBY_HOME_PAGE + props.datedSlug;
-  const dossiers = DOSSIERS.filter(({ topics }) => topic && topics.includes(topic.id));
   return (
     <>
       <PageBand>
@@ -102,16 +100,7 @@ const BlogPost = (props) => {
           )}
           {dossiers.length > 0 && (
             <SidebarSection title="Digitale wetgeving die ik volg">
-              {dossiers.map((dossier) => (
-                <div key={dossier.id} css={{ marginBottom: "2rem" }}>
-                  <DossierLink dossier={dossier} className="post-link">
-                    {dossier.title}
-                  </DossierLink>
-                  <p className="meta" css={{ marginTop: "0.3rem" }}>
-                    {dossier.status}. {dossier.summary}
-                  </p>
-                </div>
-              ))}
+              <DossierLinks dossiers={dossiers} />
             </SidebarSection>
           )}
           <p>
