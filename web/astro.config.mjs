@@ -22,7 +22,7 @@ const studioOrigins = (env.GATSBY_STUDIO_ORIGINS || "https://adfs.franksblog.nl"
   .filter(Boolean);
 
 /*
- * The files `_headers` and `_redirects`, which Netlify and Cloudflare Pages both read.
+ * The file `_headers`, which Cloudflare Pages reads: it sends these headers with the pages.
  *
  * Every page refuses to be shown in a frame. The page that shows drafts inside the Studio is the
  * exception, and only for the Studio: a browser that gets frame-ancestors follows it and ignores
@@ -45,16 +45,13 @@ const hostFiles = {
         "/voorvertoning/",
         `  content-security-policy: frame-ancestors 'self' ${studioOrigins.join(" ")}`.trimEnd(),
       ];
-      const domain = env.GATSBY_DOMAIN_NAME;
-      const redirects = domain ? [`http://www.${domain}/*  https://${domain}/:splat  301!`] : [];
       await writeFile(fileURLToPath(new URL("_headers", dir)), `${headers.join("\n")}\n`);
-      await writeFile(fileURLToPath(new URL("_redirects", dir)), `${redirects.join("\n")}\n`);
     },
   },
 };
 
 /*
- * The hosts were set up for Gatsby and stay as they are: they build in `web` and publish
+ * Cloudflare Pages was set up for Gatsby and stays as it is: it builds in `web` and publishes
  * `web/public`. So the built website goes to `public`, and the fixed files (fonts, icons) are in
  * `static`. The settings come from the environment under their Gatsby names, see src/lib/config.ts.
  */

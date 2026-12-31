@@ -31,7 +31,6 @@ work on your own machine you can put them in `.env.development` (for `npm run de
 | `GATSBY_SANITY_DATASET`      | The dataset, `production` if not set                            |
 | `SANITY_READ_TOKEN`          | Optional. With it, `npm run dev` also shows drafts              |
 | `GATSBY_HOME_PAGE`           | The address of the website, `https://franksblog.nl` if not set  |
-| `GATSBY_DOMAIN_NAME`         | The domain, for the redirect from `www.`                        |
 | `GATSBY_STUDIO_ORIGINS`      | The addresses of the Studio that may show `/voorvertoning/`     |
 | `GATSBY_ANALYTICS_URL`       | The script of Personal Analytics                                |
 | `GATSBY_GTM_ID`              | Google Tag Manager, with `GATSBY_GTM_ENABLED`,                  |
@@ -55,6 +54,7 @@ work on your own machine you can put them in `.env.development` (for `npm run de
 
 ## Deployment
 
-Cloudflare Pages builds and serves the live website. Netlify builds a preview of every pull
-request. Both run `npm run build` in this folder and publish `public`. The build also writes
-`_headers` and `_redirects`, which both hosts read (see `astro.config.mjs`).
+Cloudflare Pages builds and serves the live website, and builds a preview of every branch. It
+runs `npm run build` in this folder and publishes `public`. The build also writes `_headers`,
+which Cloudflare reads (see `astro.config.mjs`). A redirect from `www.` to the bare domain is
+not part of the build: on Cloudflare that is a rule in the dashboard.
