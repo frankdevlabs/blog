@@ -1,0 +1,145 @@
+---
+import KeyPoints from "../components/KeyPoints.astro";
+import PageBand from "../components/PageBand.astro";
+import Portrait from "../components/Portrait.astro";
+import PostList from "../components/PostList.astro";
+import Share from "../components/Share.astro";
+import SidebarSection from "../components/SidebarSection.astro";
+import Text from "../components/Text.astro";
+import Layout from "../layouts/Layout.astro";
+import { homePage } from "../lib/config";
+import { getPostPage, toPlainText } from "../lib/sanity";
+import { link } from "../lib/variant";
+
+interface Props {
+  slug: string;
+}
+
+const { post, related, topic } = await getPostPage(Astro.props.slug);
+const { title, dateString, readingTimeInMinutes } = post;
+const to = (path: string) => link(Astro.url.pathname, path);
+
+/* "Cookies & advertenties" becomes "cookies & advertenties" in a sentence, but "AI" stays "AI". */
+const inSentence = (text: string) =>
+  text === text.toUpperCase() ? text : text[0].toLowerCase() + text.slice(1);
+
+const image = post.mainImage?.asset?.url && {
+  url: `${post.mainImage.asset.url}?w=1200&fit=fillmax&auto=format`,
+  alt: post.mainImage.alt,
+};
+---
+
+<Layout
+  title={title || "Untitled"}
+  description={toPlainText(post.excerpt)}
+  image={image || undefined}
+  type="website"
+  path={post.datedSlug}
+>
+  <PageBand>
+    <p class="meta top">
+      {
+        topic && (
+          <>
+            <a class="anchor topic" href={to(`/#${topic.id}`)}>
+              {topic.title}
+            </a>
+            {", "}
+          </>
+        )
+      }{
+        `${dateString}, ${readingTimeInMinutes} ${
+          readingTimeInMinutes === 1 ? "minuut" : "minuten"
+        } lezen`
+      }
+    </p>
+    <h1 class="page-title">{title}</h1>
+    {
+      post.intro && (
+        <div class="lead">
+          <Text value={post.intro} />
+        </div>
+      )
+    }
+  </PageBand>
+  <div class="wrap columns">
+    <article>
+      <KeyPoints points={post.keyPoints} />
+      <div class="prose"><Text value={post.body} /></div>
+      <div class="author">
+        <Portrait />
+        <div>
+          <p class="name">Frank de Vries</p>
+          <p class="bio">In mijn blog deel ik als jurist mijn fascinatie voor tech.</p>
+          <Share href={homePage + post.datedSlug} title={title}>Deel dit blog via</Share>
+        </div>
+      </div>
+    </article>
+    <aside>
+      {
+        related.length > 0 && (
+          <SidebarSection title={topic ? `Meer over ${inSentence(topic.title)}` : "Meer lezen"}>
+            <PostList nodes={related} size="1.9rem" />
+          </SidebarSection>
+        )
+      }
+      <p>
+        <a class="anchor" href={to("/")}>Bekijk al mijn artikelen</a>
+      </p>
+    </aside>
+  </div>
+</Layout>
+
+<style>
+  .top {
+    font-size: 1.6rem;
+    margin-bottom: 1.6rem;
+  }
+  .topic {
+    font-weight: 500;
+  }
+  .topic:link,
+  .topic:visited {
+    color: var(--color-accent);
+  }
+  h1 {
+    max-width: 920px;
+  }
+  .lead {
+    margin-top: 2.2rem;
+  }
+  .columns {
+    padding-top: clamp(3.6rem, 4.4vw, 5.6rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4.8rem 8rem;
+  }
+  article {
+    flex: 999 1 560px;
+    min-width: 0;
+    max-width: 688px;
+  }
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 1.8rem;
+    border-top: 1px solid var(--color-line);
+    padding-top: 2.6rem;
+    margin-top: 4rem;
+  }
+  .name {
+    font-family: Ubuntu, sans-serif;
+  }
+  .bio {
+    font-size: 1.7rem;
+    line-height: 1.5;
+    margin: 0.4rem 0 0.8rem;
+  }
+  aside {
+    flex: 1 1 260px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4.4rem;
+  }
+</style>

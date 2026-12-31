@@ -1,0 +1,37 @@
+---
+import rssIcon from "../../../src/components/icons/rss-feed.svg?raw";
+import { link } from "../lib/variant";
+---
+
+<footer class="wrap">
+  <div class="meta inner">
+    <span>© Frank de Vries. Alle rechten voorbehouden</span>
+    <span class="links">
+      <a class="anchor" href={link(Astro.url.pathname, "/privacy/")}>Privacy</a>
+      <a class="anchor rss" href="/feeds/rss.xml" data-astro-prefetch="false">
+        <Fragment set:html={rssIcon.replace("<svg ", '<svg aria-hidden="true" ')} />
+        RSS-feed
+      </a>
+    </span>
+  </div>
+</footer>
+
+<style>
+  .inner {
+    border-top: 1px solid var(--color-line);
+    padding: 2.6rem 0 3.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem 2.8rem;
+  }
+  .links {
+    display: flex;
+    gap: 2.4rem;
+  }
+  .rss {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+</style>

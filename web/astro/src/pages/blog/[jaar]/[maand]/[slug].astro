@@ -1,0 +1,14 @@
+---
+import { getOwnPosts } from "../../../../lib/sanity";
+import Article from "../../../../views/Article.astro";
+
+/* The address stays /blog/2023/11/slug/, as on the Gatsby site. */
+export async function getStaticPaths() {
+  return (await getOwnPosts()).map(({ slug, datedSlug }) => {
+    const [, jaar, maand] = datedSlug.split("/").filter(Boolean);
+    return { params: { jaar, maand, slug } };
+  });
+}
+---
+
+<Article slug={Astro.params.slug} />

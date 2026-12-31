@@ -1,2 +1,5 @@
-[[plugins]]
-package = "@netlify/plugin-gatsby"
+# The proof builds the website with Astro, so the Gatsby plugin of Netlify is off in this branch.
+# On main this file holds:
+#
+# [[plugins]]
+# package = "@netlify/plugin-gatsby"

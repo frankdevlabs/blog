@@ -1,0 +1,16 @@
+---
+/* The part of the navy band that belongs to the page. It continues the band of the header. */
+---
+
+<div class="band">
+  <div class="wrap inner">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .inner {
+    padding-top: clamp(3.2rem, 4.4vw, 6rem);
+    padding-bottom: clamp(3.4rem, 4.4vw, 5.6rem);
+  }
+</style>

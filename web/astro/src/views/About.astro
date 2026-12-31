@@ -1,0 +1,52 @@
+---
+import PageBand from "../components/PageBand.astro";
+import Portrait from "../components/Portrait.astro";
+import Share from "../components/Share.astro";
+import Text from "../components/Text.astro";
+import Layout from "../layouts/Layout.astro";
+import { homePage } from "../lib/config";
+import { getAuthor } from "../lib/sanity";
+import { link } from "../lib/variant";
+
+const author = await getAuthor();
+const title = "Over mij";
+const lead = "In mijn blog deel ik als jurist mijn fascinatie voor tech.";
+---
+
+<Layout title={title} description={lead} path="/about/">
+  <PageBand>
+    <div class="head">
+      <Portrait />
+      <h1 class="page-title">Hi, ik ben Frank</h1>
+    </div>
+    <p class="lead">{lead}</p>
+  </PageBand>
+  <div class="wrap content">
+    <div class="prose"><Text value={author?.bio} /></div>
+    <Share href={`${homePage}/about/`} title={title}>Deel deze pagina via</Share>
+    <section class="more">
+      <h2 class="sidebar-title">Meer lezen?</h2>
+      <p>
+        Bekijk dan <a class="anchor" href={link(Astro.url.pathname, "/")}>mijn blogs.</a>
+      </p>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 2.4rem;
+    margin-bottom: 2.2rem;
+  }
+  .content {
+    padding-top: clamp(3.6rem, 4.4vw, 5.6rem);
+  }
+  .more {
+    max-width: 688px;
+    border-top: 1px solid var(--color-line);
+    padding-top: 2.6rem;
+    margin-top: 4rem;
+  }
+</style>

@@ -5,7 +5,8 @@
   "author": "Frank devries.fr@gmail.com",
   "license": "MIT",
   "scripts": {
-    "build": "npm install && gatsby build",
+    "build": "npm --prefix astro ci && npm --prefix astro run build",
+    "build:gatsby": "npm install && gatsby build",
     "clean-cache": "gatsby clean",
     "dev": "npm run clean-cache && gatsby develop -p 8001",
     "lint": "node ../node_modules/eslint/bin/eslint.js .",
