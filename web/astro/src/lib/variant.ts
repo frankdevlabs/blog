@@ -7,7 +7,7 @@ export const VARIANTS = [
     id: "gewoon",
     prefix: "",
     label: "Gewoon",
-    text: "Elke klik laadt een nieuwe pagina. Die is vooraf al opgehaald.",
+    text: "Elke klik laadt een nieuwe pagina. De browser haalt die vooraf op, zonder eigen JavaScript.",
   },
   {
     id: "zacht",

@@ -10,8 +10,10 @@ export default defineConfig({
   publicDir: "../static",
   outDir: "../public",
   trailingSlash: "always",
-  /* Fetches a linked page as soon as its link is on screen, so that it opens without waiting. */
-  prefetch: { prefetchAll: true, defaultStrategy: "viewport" },
+  /*
+   * No `prefetch` here: that would add Astro's script to every page. The layout gives the browser a
+   * list of speculation rules instead, so the browser itself fetches a linked page ahead of the click.
+   */
   devToolbar: { enabled: false },
   /* The theme colors, the logo and the portrait are still read from the Gatsby code. */
   vite: { server: { fs: { allow: [".."] } } },

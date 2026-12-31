@@ -24,6 +24,19 @@ interface Props {
 
 const site = await getSiteSettings();
 const variant = getVariant(Astro.url.pathname);
+const speculationRules = JSON.stringify({
+  prefetch: [
+    {
+      where: {
+        and: [
+          { href_matches: "/*" },
+          { not: { selector_matches: '[data-astro-prefetch="false"]' } },
+        ],
+      },
+      eagerness: "moderate",
+    },
+  ],
+});
 const { title, description, image, type = "website", keywords } = Astro.props;
 const path = Astro.props.path || getPath(Astro.url.pathname);
 const defaultImage = await getImage({ src: logo, width: 512 });
@@ -79,6 +92,16 @@ const FONTS = [
     {variant.id === "zacht" && <style is:inline>@view-transition { navigation: auto; }</style>}
     {/* The router of Astro swaps the content without loading a new page. */}
     {variant.id === "vloeiend" && <ClientRouter />}
+    {
+      /*
+       * Pages loaded ahead without a script of our own: the browser reads these rules and fetches a
+       * page on this site when the reader is about to open it. A browser that does not know the rules
+       * skips them and loads the page on the click.
+       */
+      variant.id !== "vloeiend" && (
+        <script type="speculationrules" is:inline set:html={speculationRules} />
+      )
+    }
   </head>
   <body>
     <ProefBar />
