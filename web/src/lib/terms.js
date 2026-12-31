@@ -5,8 +5,6 @@
  * A term matches as a whole word, written the way the Studio has it. Only its first letter may be a
  * capital in the text when the term has none, for the start of a sentence. So "Raad" does not match
  * "raad", and "trialoog" matches "Trialoog".
- *
- * This file is CommonJS because the tests read it as well.
  */
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -90,4 +88,4 @@ const markTerms = (text, terms, used = new Set()) => {
   return { _type: "block", _key: "text", style: "normal", markDefs, children };
 };
 
-module.exports = { markTerms };
+export { markTerms };

@@ -1,0 +1,158 @@
+---
+import "../styles/global.css";
+import "../styles/content.css";
+import "../styles/dossier.css";
+import "../styles/notes.css";
+import { getImage } from "astro:assets";
+import logo from "../assets/img/logo.png";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { analyticsUrl, gtm, homePage } from "../lib/config";
+import { getSiteSettings } from "../lib/sanity";
+import { fallbackStyles, themeScript } from "../lib/theme";
+
+interface Props {
+  title: string;
+  description?: string;
+  /* The path of the page, such as /about/. */
+  path: string;
+  image?: { url?: string; alt?: string };
+  type?: string;
+  keywords?: string[];
+  /* Tells feed readers where the RSS feed is. Only the articles do. */
+  feed?: boolean;
+  /* Keeps the page out of search engines. */
+  noindex?: boolean;
+}
+
+const site = await getSiteSettings();
+const { title, description, path, image, type = "website", keywords, feed, noindex } = Astro.props;
+/* The page is made first, so that the head knows whether it shows images from the CMS. Only then is
+   an early connection to the image server worth it. */
+const page = await Astro.slots.render("default");
+const hasCmsImages = page.includes('src="https://cdn.sanity.io/');
+/* A PNG, because not every website that shows a shared link reads WebP. */
+const defaultImage = await getImage({ src: logo, width: 512, format: "png" });
+
+const seo = {
+  title: title === site.title ? title : `${title} | ${site.title || ""}`,
+  description: description || site.description,
+  image: image?.url || homePage + defaultImage.src,
+  imageAlt: image?.alt || "Franksblog.nl logo",
+  url: homePage + path,
+  creator: site.author?.twitter || "",
+  keywords: keywords || site.keywords,
+};
+
+const FONTS = [
+  ["/fonts/ubuntu-v20-latin-regular.woff2", "font/woff2"],
+  ["/fonts/ubuntu-v20-latin-500.woff2", "font/woff2"],
+  ["/fonts/ubuntu-v20-latin-700.woff2", "font/woff2"],
+  ["/fonts/raleway-latin-500.woff2", "font/woff2"],
+];
+const ICON_SIZES = [48, 72, 96, 144, 192, 256, 384, 512];
+
+/*
+ * Pages are loaded ahead without a script of our own: the browser reads these rules and fetches a
+ * page of this website when the reader is about to open it. A browser that does not know the rules
+ * skips them and loads the page on the click.
+ */
+const speculationRules = JSON.stringify({
+  prefetch: [
+    {
+      where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/feeds/*" } }] },
+      eagerness: "moderate",
+    },
+  ],
+});
+
+const gtmScript = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=${JSON.stringify(
+  `${gtm.containerUrl}/${gtm.fileName}?id=`,
+)}+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',${JSON.stringify(gtm.id)});`;
+---
+
+<!doctype html>
+<html lang="nl" prefix="og: http://ogp.me/ns#">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#09192B" />
+    <style is:inline set:html={fallbackStyles}></style>
+    <script is:inline set:html={themeScript}></script>
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <meta name="image" content={seo.image} />
+    <meta name="keywords" content={(seo.keywords || []).join(", ")} />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={seo.url} />
+    <meta property="og:image" content={seo.image} />
+    <meta property="og:locale" content="nl_NL" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={seo.title} />
+    <meta name="twitter:url" content={seo.url} />
+    <meta name="twitter:description" content={seo.description} />
+    <meta name="twitter:image" content={seo.image} />
+    <meta name="twitter:image:alt" content={seo.imageAlt} />
+    <meta name="twitter:creator" content={seo.creator} />
+    <link rel="canonical" href={seo.url} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {hasCmsImages && <link rel="preconnect" href="https://cdn.sanity.io" />}
+    {gtm.id && gtm.preconnect && <link rel="preconnect" href={gtm.containerUrl} crossorigin />}
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="anonymous" />
+    {ICON_SIZES.map((size) => (
+      <link
+        rel="apple-touch-icon"
+        sizes={`${size}x${size}`}
+        href={`/icons/icon-${size}x${size}.png`}
+      />
+    ))}
+    {FONTS.map(([href, fontType]) => (
+      <link rel="preload" href={href} as="font" type={fontType} crossorigin />
+    ))}
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+    {feed && (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title="Frank's RSS Feed"
+        href="/feeds/rss.xml"
+      />
+    )}
+    <script type="speculationrules" is:inline set:html={speculationRules} />
+    {gtm.id && <script is:inline set:html={gtmScript} />}
+    <script is:inline async defer src={analyticsUrl}></script>
+  </head>
+  <body>
+    {gtm.id && (
+      <noscript>
+        <iframe
+          title="gtm-body-iframe"
+          src={`${gtm.containerUrl}/ns.html?id=${gtm.id}`}
+          height="0"
+          width="0"
+          style="display: none; visibility: hidden"
+        />
+      </noscript>
+    )}
+    <Header />
+    <main>
+      <Fragment set:html={page} />
+    </main>
+    <Footer />
+    <script>
+      import "../scripts/page";
+    </script>
+  </body>
+</html>
+
+<style>
+  main {
+    min-height: 80vh;
+    padding-bottom: 7.2rem;
+  }
+</style>

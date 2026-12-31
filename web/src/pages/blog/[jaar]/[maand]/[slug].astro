@@ -1,0 +1,123 @@
+---
+import DossierLinks from "../../../../components/DossierLinks";
+import KeyPoints from "../../../../components/KeyPoints";
+import NotesScript from "../../../../components/NotesScript.astro";
+import PortableText from "../../../../components/PortableText";
+import Portrait from "../../../../components/Portrait.astro";
+import PostList from "../../../../components/PostList";
+import Share from "../../../../components/Share";
+import SidebarSection from "../../../../components/SidebarSection";
+import Layout from "../../../../layouts/Layout.astro";
+import { homePage } from "../../../../lib/config";
+import { getOwnPosts, getPostPage } from "../../../../lib/sanity";
+import { toPlainText } from "../../../../lib/text";
+
+/* A page for each post that is not on another website. The address is /blog/2023/11/slug/. */
+export async function getStaticPaths() {
+  return (await getOwnPosts()).map(({ slug, datedSlug }) => {
+    const [, jaar, maand] = datedSlug.split("/").filter(Boolean);
+    return { params: { jaar, maand, slug } };
+  });
+}
+
+const { post, related, dossiers, topic } = await getPostPage(Astro.params.slug);
+const { title, dateString, readingTimeInMinutes } = post;
+
+/* "Cookies & advertenties" becomes "cookies & advertenties" in a sentence, but "AI" stays "AI". */
+const inSentence = (text: string) =>
+  text === text.toUpperCase() ? text : text[0].toLowerCase() + text.slice(1);
+
+const image = post.mainImage?.asset?.url
+  ? { url: `${post.mainImage.asset.url}?w=1200&fit=fillmax&auto=format`, alt: post.mainImage.alt }
+  : undefined;
+---
+
+<Layout
+  title={title || "Untitled"}
+  description={toPlainText(post.excerpt)}
+  image={image}
+  path={post.datedSlug}
+  feed
+>
+  <div class="band">
+    <div class="wrap page-band">
+      <p class="meta page-meta">
+        {topic && (
+          <>
+            <a class="anchor page-meta-link" href={`/#${topic.id}`}>
+              {topic.title}
+            </a>
+            {", "}
+          </>
+        )}
+        {`${dateString}, ${readingTimeInMinutes} ${
+          readingTimeInMinutes === 1 ? "minuut" : "minuten"
+        } lezen`}
+      </p>
+      <h1 class="page-title band-title">{title}</h1>
+      {post.intro && (
+        <div class="lead band-lead">
+          <PortableText value={post.intro} />
+        </div>
+      )}
+    </div>
+  </div>
+  <div class="wrap page-columns content">
+    <article>
+      <KeyPoints points={post.keyPoints} />
+      <div class="prose">
+        <PortableText value={post.body} />
+      </div>
+      <div class="author">
+        <Portrait />
+        <div>
+          <p class="name">Frank de Vries</p>
+          <p class="bio">In mijn blog deel ik als jurist mijn fascinatie voor tech.</p>
+          <Share href={homePage + post.datedSlug} title={title}>
+            Deel dit blog via
+          </Share>
+        </div>
+      </div>
+    </article>
+    <aside>
+      {related.length > 0 && (
+        <SidebarSection title={topic ? `Meer over ${inSentence(topic.title)}` : "Meer lezen"}>
+          <PostList nodes={related} size="1.9rem" />
+        </SidebarSection>
+      )}
+      {dossiers.length > 0 && (
+        <SidebarSection title="Digitale wetgeving die ik volg">
+          <DossierLinks dossiers={dossiers} />
+        </SidebarSection>
+      )}
+      <p>
+        <a class="anchor" href="/">
+          Bekijk al mijn artikelen
+        </a>
+      </p>
+    </aside>
+  </div>
+  <NotesScript />
+</Layout>
+
+<style>
+  .content {
+    padding-top: clamp(3.6rem, 4.4vw, 5.6rem);
+  }
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 1.8rem;
+    border-top: 1px solid var(--color-line);
+    padding-top: 2.6rem;
+    margin-top: 4rem;
+  }
+  .name {
+    font-family: Ubuntu, sans-serif;
+  }
+  .bio {
+    font-size: 1.7rem;
+    line-height: 1.5;
+    margin: 0.4rem 0 0.8rem;
+  }
+</style>

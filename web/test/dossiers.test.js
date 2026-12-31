@@ -1,8 +1,8 @@
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const path = require("node:path");
-const { pathToFileURL } = require("node:url");
-const {
+import test from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import {
   CERTAINTIES,
   POSITIONS,
   ROUTE_STEPS,
@@ -18,7 +18,7 @@ const {
   toCard,
   toView,
   writeDate,
-} = require("../src/lib/dossiers");
+} from "../src/lib/dossiers.js";
 
 const TODAY = "2026-12-30";
 
@@ -26,7 +26,7 @@ const moment = (date, text, extra = {}) => ({ date, text, precision: "day", ...e
 
 test("the lists are those of the Studio", async () => {
   const options = await import(
-    pathToFileURL(path.join(__dirname, "../../studio/schemas/dossierOptions.js"))
+    pathToFileURL(path.join(import.meta.dirname, "../../studio/schemas/dossierOptions.js"))
   );
   const titles = (list) => Object.fromEntries(list.map(({ title, value }) => [value, title]));
 
@@ -386,7 +386,7 @@ test("an article that is not online yet is left out", () => {
   );
 });
 
-test("a document from the Studio gets the form of a dossier from GraphQL", () => {
+test("a document from the Studio gets the form of a dossier from the build", () => {
   const document = {
     _id: "drafts.dossier-chips-act",
     title: "Chips Act 2.0",

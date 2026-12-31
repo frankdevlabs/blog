@@ -1,0 +1,26 @@
+---
+import Dossier from "../../components/Dossier";
+import NotesScript from "../../components/NotesScript.astro";
+import Layout from "../../layouts/Layout.astro";
+import { homePage } from "../../lib/config";
+import { getDossierView, getDossiers, type Dossier as DossierData } from "../../lib/sanity";
+
+/* A page for each published dossier, at /dossiers/slug/. */
+export async function getStaticPaths() {
+  return (await getDossiers()).map((dossier) => ({
+    params: { slug: dossier.slug.current },
+    props: { dossier },
+  }));
+}
+
+interface Props {
+  dossier: DossierData;
+}
+
+const view = await getDossierView(Astro.props.dossier);
+---
+
+<Layout title={view.pageTitle} description={view.seoDescription} type="article" path={view.path}>
+  <Dossier {...view} homePage={homePage} />
+  <NotesScript />
+</Layout>

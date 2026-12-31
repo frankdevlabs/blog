@@ -1,10 +1,10 @@
 /**
  * The rules that turn a dossier from the CMS into what the pages show.
  *
- * A dossier reaches the website in two ways: through GraphQL when the website is built, and straight
- * from the Studio on the page /voorvertoning/. `fromStudio` gives a document from the Studio the form
- * of a GraphQL node, and `toView` turns that form into what the components show. So the components
- * know one form only.
+ * A dossier reaches the website in two ways: from Sanity when the website is built (the query is in
+ * sanity.ts), and straight from the Studio on the page /voorvertoning/. `fromStudio` gives a document
+ * from the Studio the form that the build reads, and `toView` turns that form into what the
+ * components show. So the components know one form only.
  *
  * `today` is the date of the build, as "yyyy-mm-dd". A page is the same for every visitor, whatever
  * the clock of the visitor says, and the daily build keeps the dates right.
@@ -14,10 +14,10 @@
  *
  * The lists hold the same values as studio/schemas/dossierOptions.js. A test compares the two.
  *
- * This file is CommonJS because gatsby-node.js and the tests read it as well.
+ * This file is plain JavaScript, so that the tests can read it without a build.
  */
-const { getTopicIds } = require("./topics");
-const { markTerms } = require("./terms");
+import { markTerms } from "./terms.js";
+import { getTopicIds } from "./topics.js";
 
 const STATUSES = {
   proposal: "Voorstel, nog geen wet",
@@ -248,6 +248,10 @@ const toCard = (dossier, today) => ({
  * `terms` are the terms from the CMS. Their explanation goes with the first place in a part of the
  * page where the term is used.
  */
+/**
+ * @param {Record<string, any>} dossier
+ * @param {{ today: string, terms?: object[] }} options
+ */
 const toView = (dossier, { today, terms = [] }) => {
   const inPart = () => {
     const used = new Set();
@@ -277,7 +281,7 @@ const toView = (dossier, { today, terms = [] }) => {
     changes: getChanges(dossier, today, inChanges),
     timeline: getTimeline(dossier, today),
     today: writeDate(today),
-    body: dossier._rawBody || null,
+    body: dossier.body || null,
     articles: (dossier.articles || []).filter(
       (post) =>
         post &&
@@ -292,7 +296,7 @@ const toView = (dossier, { today, terms = [] }) => {
 const withoutDraft = (id) => (id || "").replace(/^drafts\./, "");
 
 /**
- * Gives a document from the Studio the form of a dossier from GraphQL.
+ * Gives a document from the Studio the form of a dossier that the build reads from Sanity.
  *
  * `linked` holds the documents that the dossier refers to: categories, posts and other dossiers.
  * A reference to a document that is not there is left out.
@@ -320,11 +324,10 @@ const fromStudio = (document, linked = []) => {
         publishedAt: post.publishedAt,
         readingTimeInMinutes: post.readingTimeInMinutes,
       })),
-    _rawBody: document.body,
   };
 };
 
-module.exports = {
+export {
   CERTAINTIES,
   POSITIONS,
   ROUTE_STEPS,
