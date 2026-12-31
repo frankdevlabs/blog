@@ -64,6 +64,9 @@ export default defineConfig({
   outDir: "./public",
   trailingSlash: "always",
   devToolbar: { enabled: false },
+  /* The styles are small (4 kB compressed), so they go into the page itself. A separate file would
+     hold up the first view of a page until it has arrived. */
+  build: { inlineStylesheets: "always" },
   integrations: [
     react(),
     /* The page that shows drafts inside the Studio holds no content of its own. */

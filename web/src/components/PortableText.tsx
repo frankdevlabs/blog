@@ -54,11 +54,15 @@ const components: PortableTextComponents = {
       }
       return <mark>{children}</mark>;
     },
-    link: ({ value, children }) => (
-      <a target="_blank" rel="noopener noreferrer external" className="anchor" href={value?.href}>
-        {children}
-      </a>
-    ),
+    /* A link without an address in the CMS stays plain text: a link that goes nowhere confuses. */
+    link: ({ value, children }) =>
+      value?.href ? (
+        <a target="_blank" rel="noopener noreferrer external" className="anchor" href={value.href}>
+          {children}
+        </a>
+      ) : (
+        <>{children}</>
+      ),
     note: ({ markKey, children }) => <Note markKey={markKey}>{children}</Note>,
   },
 };

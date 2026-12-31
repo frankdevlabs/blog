@@ -12,21 +12,18 @@
   - Raleway:300,400,400i,500,700 (http://google-webfonts-helper.herokuapp.com/fonts/raleway?subsets=latin)
 
    Fonts are locally stored in the 'static/fonts' folder. Raleway 500 comes from the npm package @fontsource/raleway.
+
+   Each font has one rule that names both files. With a rule per file the last one wins, and that
+   was the larger .woff file.
 */
 @font-face {
   font-family: "Ubuntu";
   font-style: normal;
   font-weight: 300;
   font-display: swap;
-  src: url("/fonts/ubuntu-v20-latin-300.woff2") format("woff2"); /* Chrome 26+, Opera 23+, Firefox 39+ */
-}
-
-@font-face {
-  font-family: "Ubuntu";
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url("/fonts/ubuntu-v20-latin-300.woff") format("woff"); /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+  src:
+    url("/fonts/ubuntu-v20-latin-300.woff2") format("woff2"),
+    url("/fonts/ubuntu-v20-latin-300.woff") format("woff");
 }
 
 /* ubuntu-regular - latin */
@@ -35,15 +32,9 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/ubuntu-v20-latin-regular.woff2") format("woff2"); /* Chrome 26+, Opera 23+, Firefox 39+ */
-}
-
-@font-face {
-  font-family: "Ubuntu";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/ubuntu-v20-latin-regular.woff") format("woff"); /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+  src:
+    url("/fonts/ubuntu-v20-latin-regular.woff2") format("woff2"),
+    url("/fonts/ubuntu-v20-latin-regular.woff") format("woff");
 }
 
 /* ubuntu-500 - latin */
@@ -52,15 +43,9 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("/fonts/ubuntu-v20-latin-500.woff2") format("woff2"); /* Chrome 26+, Opera 23+, Firefox 39+ */
-}
-
-@font-face {
-  font-family: "Ubuntu";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/ubuntu-v20-latin-500.woff") format("woff"); /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+  src:
+    url("/fonts/ubuntu-v20-latin-500.woff2") format("woff2"),
+    url("/fonts/ubuntu-v20-latin-500.woff") format("woff");
 }
 
 /* ubuntu-700 - latin */
@@ -69,15 +54,9 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("/fonts/ubuntu-v20-latin-700.woff2") format("woff2"); /* Chrome 26+, Opera 23+, Firefox 39+ */
-}
-
-@font-face {
-  font-family: "Ubuntu";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/ubuntu-v20-latin-700.woff") format("woff"); /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+  src:
+    url("/fonts/ubuntu-v20-latin-700.woff2") format("woff2"),
+    url("/fonts/ubuntu-v20-latin-700.woff") format("woff");
 }
 
 /* raleway-300 - latin */
@@ -86,15 +65,9 @@
   font-style: normal;
   font-weight: 300;
   font-display: swap;
-  src: url("/fonts/raleway-v28-latin-300.woff2") format("woff2"); /* Chrome 26+, Opera 23+, Firefox 39+ */
-}
-
-@font-face {
-  font-family: "Raleway";
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url("/fonts/raleway-v28-latin-300.woff") format("woff"); /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+  src:
+    url("/fonts/raleway-v28-latin-300.woff2") format("woff2"),
+    url("/fonts/raleway-v28-latin-300.woff") format("woff");
 }
 
 /* raleway-regular - latin */
@@ -103,15 +76,9 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/raleway-v28-latin-regular.woff2") format("woff2"); /* Chrome 26+, Opera 23+, Firefox 39+ */
-}
-
-@font-face {
-  font-family: "Raleway";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/raleway-v28-latin-regular.woff") format("woff"); /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+  src:
+    url("/fonts/raleway-v28-latin-regular.woff2") format("woff2"),
+    url("/fonts/raleway-v28-latin-regular.woff") format("woff");
 }
 
 /* raleway-500 - latin */
@@ -129,15 +96,9 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("/fonts/raleway-v28-latin-700.woff2") format("woff2"); /* Chrome 26+, Opera 23+, Firefox 39+ */
-}
-
-@font-face {
-  font-family: "Raleway";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/raleway-v28-latin-700.woff") format("woff"); /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+  src:
+    url("/fonts/raleway-v28-latin-700.woff2") format("woff2"),
+    url("/fonts/raleway-v28-latin-700.woff") format("woff");
 }
 
 /* raleway-italic - latin */
@@ -146,15 +107,9 @@
   font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/raleway-v28-latin-italic.woff2") format("woff2"); /* Chrome 26+, Opera 23+, Firefox 39+ */
-}
-
-@font-face {
-  font-family: "Raleway";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/raleway-v28-latin-italic.woff") format("woff"); /* Chrome 6+, Firefox 3.6+, IE 9+, Safari 5.1+ */
+  src:
+    url("/fonts/raleway-v28-latin-italic.woff2") format("woff2"),
+    url("/fonts/raleway-v28-latin-italic.woff") format("woff");
 }
 
 /*

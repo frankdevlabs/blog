@@ -27,6 +27,10 @@ interface Props {
 
 const site = await getSiteSettings();
 const { title, description, path, image, type = "website", keywords, feed, noindex } = Astro.props;
+/* The page is made first, so that the head knows whether it shows images from the CMS. Only then is
+   an early connection to the image server worth it. */
+const page = await Astro.slots.render("default");
+const hasCmsImages = page.includes('src="https://cdn.sanity.io/');
 /* A PNG, because not every website that shows a shared link reads WebP. */
 const defaultImage = await getImage({ src: logo, width: 512, format: "png" });
 
@@ -41,9 +45,9 @@ const seo = {
 };
 
 const FONTS = [
-  ["/fonts/ubuntu-v20-latin-regular.woff", "font/woff"],
-  ["/fonts/ubuntu-v20-latin-500.woff", "font/woff"],
-  ["/fonts/ubuntu-v20-latin-700.woff", "font/woff"],
+  ["/fonts/ubuntu-v20-latin-regular.woff2", "font/woff2"],
+  ["/fonts/ubuntu-v20-latin-500.woff2", "font/woff2"],
+  ["/fonts/ubuntu-v20-latin-700.woff2", "font/woff2"],
   ["/fonts/raleway-latin-500.woff2", "font/woff2"],
 ];
 const ICON_SIZES = [48, 72, 96, 144, 192, 256, 384, 512];
@@ -95,7 +99,7 @@ const gtmScript = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new
     <meta name="twitter:creator" content={seo.creator} />
     <link rel="canonical" href={seo.url} />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="preconnect" href="https://cdn.sanity.io" />
+    {hasCmsImages && <link rel="preconnect" href="https://cdn.sanity.io" />}
     {gtm.id && gtm.preconnect && <link rel="preconnect" href={gtm.containerUrl} crossorigin />}
     <link rel="icon" href="/favicon-32x32.png" type="image/png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -137,7 +141,7 @@ const gtmScript = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new
     )}
     <Header />
     <main>
-      <slot />
+      <Fragment set:html={page} />
     </main>
     <Footer />
     <script>

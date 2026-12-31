@@ -68,8 +68,9 @@ export const COLORS = {
     light: "#09192B",
     dark: "#FEFBF4",
   },
-  /* Below constants are used to display the prism.js theme.
-   * For further reference see the globalStyles.js file.
+  /* Below constants are used to display the prism.js theme. The colors of the theme are made a little
+   * darker (light) or lighter (dark) where needed, so that every one has a contrast of at least 4.5:1
+   * with the background of a code example.
    * */
   codeText: {
     light: "black",
@@ -96,27 +97,27 @@ export const COLORS = {
     dark: "#272822",
   },
   codeComment: {
-    light: "slategray",
+    light: "#616f7d",
     dark: "#8292a2",
   },
   codePunctuation: {
-    light: "#999",
+    light: "#6c6c6c",
     dark: "#f8f8f2",
   },
   codeTokenProperty: {
     light: "#905",
-    dark: "#f92672",
+    dark: "#fa4e8c",
   },
   codeTokenBoolean: {
     light: "var(--color-codeTokenProperty)",
     dark: "#ae81ff",
   },
   codeTokenSelector: {
-    light: "#690",
+    light: "#507800",
     dark: "#a6e22e",
   },
   codeTokenOperator: {
-    light: "#9a6e3a",
+    light: "#8a6334",
     dark: "#f8f8f2",
   },
   codeTokenOperatorBackground: {
@@ -124,23 +125,23 @@ export const COLORS = {
     dark: "none",
   },
   codeTokenVariable: {
-    light: "#e90",
+    light: "#976100",
     dark: "#f8f8f2",
   },
   codeTokenAtrule: {
-    light: "#07a",
+    light: "#0073a5",
     dark: "#e6db74",
   },
   codeTokenKeyword: {
-    light: "#07a",
+    light: "#0073a5",
     dark: "#66d9ef",
   },
   codeTokenFunction: {
-    light: "#DD4A68",
+    light: "#d02749",
     dark: "#e6db74",
   },
   codeTokenRegex: {
-    light: "#e90",
+    light: "#976100",
     dark: "#fd971f",
   },
 };
