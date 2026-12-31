@@ -54,6 +54,7 @@ const TOPICS = [
     ],
   },
   { id: "cybersecurity", title: "Cybersecurity", posts: [] },
+  { id: "platforms-consumenten", title: "Platforms & consumenten", posts: [] },
 ];
 
 /* Posts that match no topic still have to show up on the homepage. */
