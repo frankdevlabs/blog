@@ -45,6 +45,15 @@ export default defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'links',
+      type: 'array',
+      title: 'Links bij dit moment',
+      description:
+        'Voor een moment waar de lezer iets mee kan, zoals het document en het reactieformulier van een consultatie. De website toont ze onder de tekst in de tijdlijn.',
+      of: [{ type: 'dossierSource' }],
+      validation: (Rule) => Rule.max(3),
+    }),
+    defineField({
       name: 'isNext',
       type: 'boolean',
       title: 'Volgende stap',
