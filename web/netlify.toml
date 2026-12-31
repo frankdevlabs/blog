@@ -1,5 +1,1 @@
-# The proof builds the website with Astro, so the Gatsby plugin of Netlify is off in this branch.
-# On main this file holds:
-#
-# [[plugins]]
-# package = "@netlify/plugin-gatsby"
+# The settings of the build are in the Netlify dashboard. Astro needs no plugin here.

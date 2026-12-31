@@ -1,6 +1,6 @@
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const { markTerms } = require("../src/lib/terms");
+import test from "node:test";
+import assert from "node:assert/strict";
+import { markTerms } from "../src/lib/terms.js";
 
 const RAAD = {
   _id: "term-raad",

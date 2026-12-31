@@ -1,0 +1,21 @@
+---
+import NotesScript from "../components/NotesScript.astro";
+import Preview from "../components/Preview";
+import Layout from "../layouts/Layout.astro";
+import { homePage, studioOrigins } from "../lib/config";
+---
+
+<Layout title="Voorvertoning" path="/voorvertoning/" noindex>
+  <Preview client:load studioOrigins={studioOrigins} homePage={homePage} />
+  <NotesScript />
+</Layout>
+
+<style is:global>
+  .preview-empty {
+    padding-top: clamp(4rem, 4.6vw, 6rem);
+  }
+  .preview-empty > p {
+    margin-top: 2rem;
+    max-width: 688px;
+  }
+</style>

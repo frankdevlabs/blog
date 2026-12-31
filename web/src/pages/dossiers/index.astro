@@ -1,0 +1,53 @@
+---
+import DossierCards from "../../components/DossierCards.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getDossierCards } from "../../lib/sanity";
+
+const TITLE = "Digitale wetgeving die ik volg";
+const DESCRIPTION =
+  "Europese wetten en voorstellen over AI, data, cloud en chips, in gewone taal. Per dossier lees je wat er verandert, waar het staat en wat de volgende stap is.";
+
+/* Laws come first: what applies already weighs more than a plan. */
+const GROUPS = [
+  { kind: "law", title: "Aangenomen wetten" },
+  { kind: "proposal", title: "Voorstellen, nog geen wet" },
+];
+
+const dossiers = await getDossierCards();
+const groups = GROUPS.map(({ kind, title }) => ({
+  title,
+  dossiers: dossiers.filter((dossier) => dossier.kind === kind),
+})).filter((group) => group.dossiers.length > 0);
+---
+
+<Layout title={TITLE} description={DESCRIPTION} path="/dossiers/">
+  <div class="band">
+    <div class="wrap page-band">
+      <h1 class="page-title band-title">{TITLE}</h1>
+      <p class="lead band-lead">
+        Europese wetten en voorstellen over AI, data, cloud en chips. Per dossier lees je in gewone
+        taal wat er verandert, waar het staat en wat de volgende stap is.
+      </p>
+    </div>
+  </div>
+  <div class="wrap content">
+    {groups.map((group) => (
+      <section>
+        <h2 class="section-title">{group.title}</h2>
+        <DossierCards dossiers={group.dossiers} />
+      </section>
+    ))}
+  </div>
+</Layout>
+
+<style>
+  .content {
+    padding-top: clamp(4rem, 4.6vw, 6rem);
+  }
+  section + section {
+    padding-top: 7.2rem;
+  }
+  h2 {
+    margin-bottom: 2.8rem;
+  }
+</style>

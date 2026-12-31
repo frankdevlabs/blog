@@ -1,0 +1,253 @@
+/* The page of a dossier: components/Dossier.tsx and the parts it uses. */
+
+.dossier {
+  padding-top: clamp(3.6rem, 4.4vw, 5.6rem);
+}
+.dossier-heading {
+  font-weight: 700;
+  font-size: clamp(2.4rem, 2.4vw, 2.9rem);
+  letter-spacing: -0.02em;
+}
+.dossier-subheading {
+  font-weight: 500;
+  font-size: 2rem;
+  line-height: 1.4;
+}
+
+/* "Waar staat het?" */
+.dossier-route {
+  margin-bottom: 5.2rem;
+}
+.dossier-route-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem 3.2rem;
+  margin-bottom: 1.8rem;
+}
+.dossier-route-text {
+  max-width: 688px;
+  margin-top: 2rem;
+  text-wrap: pretty;
+}
+.route-bar {
+  display: block;
+  height: 10px;
+  border-radius: 2px;
+}
+.route-bar-done {
+  background: var(--color-primary);
+}
+.route-bar-busy {
+  background: var(--color-secondary);
+}
+.route-bar-open {
+  box-shadow: inset 0 0 0 1px var(--color-muted);
+}
+.route-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2.4rem;
+}
+.route-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.route-legend-bar {
+  width: 24px;
+}
+.route-steps {
+  list-style: none;
+  display: flex;
+  gap: 0.6rem;
+}
+.route-steps > li {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+}
+.route-step-name {
+  display: block;
+  margin-top: 0.8rem;
+  font-family: Ubuntu, sans-serif;
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+.route-step-open {
+  color: var(--color-muted);
+}
+.route-steps > li[aria-current] .route-step-name {
+  font-weight: 700;
+}
+.route-current {
+  display: none;
+  margin-top: 0.8rem;
+  font-family: Ubuntu, sans-serif;
+  font-size: 1.6rem;
+  line-height: 1.4;
+}
+@media (max-width: 700px) {
+  .route-step-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .route-current {
+    display: block;
+  }
+}
+.route-milestones {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 2rem 0.6rem;
+}
+.route-milestone-date {
+  margin-top: 0.8rem;
+  font-family: Ubuntu, sans-serif;
+  font-weight: 500;
+  font-size: 1.6rem;
+  line-height: 1.4;
+}
+.route-milestones > li[aria-current] .route-milestone-date {
+  font-weight: 700;
+}
+.route-milestone-text {
+  font-size: 1.6rem;
+  line-height: 1.5;
+  margin-top: 0.2rem;
+  padding-right: 1.4rem;
+  text-wrap: pretty;
+}
+
+/* "Wat betekent dit voor jou?" */
+.dossier-audiences {
+  margin-bottom: 4.8rem;
+}
+.dossier-audiences > section {
+  padding-top: 1.6rem;
+}
+.dossier-audience-text {
+  margin-top: 0.4rem;
+  text-wrap: pretty;
+}
+
+/* "Wat verandert er?" */
+.dossier-changes-intro {
+  font-size: 1.7rem;
+  margin: 0.8rem 0 2rem;
+}
+.dossier-change {
+  border-top: 1px solid var(--color-line);
+  padding: 2rem 0 2.2rem;
+}
+.dossier-change-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 2rem;
+  margin-bottom: 0.4rem;
+}
+.dossier-versions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 1.2rem 3.2rem;
+}
+.dossier-versions-other {
+  display: grid;
+  gap: 1.6rem;
+  align-content: start;
+}
+.dossier-version {
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1.5;
+}
+.dossier-version-plan {
+  color: var(--color-accent);
+}
+.dossier-version-text {
+  font-size: 1.7rem;
+  line-height: 1.55;
+  margin-top: 0.3rem;
+}
+
+.dossier-body {
+  margin-bottom: 4rem;
+}
+.dossier-share {
+  border-top: 1px solid var(--color-line);
+  padding-top: 2.6rem;
+}
+
+/* The sidebar */
+.dossier-sources {
+  list-style: none;
+}
+.dossier-sources > li {
+  padding: 0.6rem 0;
+}
+.dossier-official-id {
+  margin-top: 1rem;
+}
+.timeline {
+  list-style: none;
+}
+.timeline-item {
+  position: relative;
+  padding: 0 0 2.2rem 3.2rem;
+}
+.timeline-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 20px;
+  bottom: -6px;
+  width: 2px;
+  background: var(--color-line);
+}
+.timeline-dot {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+.timeline-past .timeline-dot {
+  background: var(--color-primary);
+}
+.timeline-now .timeline-dot {
+  background: var(--color-secondary);
+}
+.timeline-future .timeline-dot {
+  box-shadow: inset 0 0 0 2px var(--color-muted);
+}
+.timeline-label {
+  font-family: Ubuntu, sans-serif;
+  font-weight: 500;
+  font-size: 1.6rem;
+  line-height: 1.5;
+}
+.timeline-now .timeline-label {
+  font-weight: 700;
+}
+.timeline-text {
+  font-size: 1.6rem;
+  line-height: 1.5;
+  margin-top: 0.2rem;
+}
+.timeline-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 2rem;
+  margin-top: 0.6rem;
+}

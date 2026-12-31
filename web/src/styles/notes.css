@@ -1,0 +1,122 @@
+/* The notes of a text: components/Note.tsx writes the HTML, scripts/notes.ts opens the cards. */
+fb-notes {
+  display: block;
+  position: relative;
+}
+
+.note-text {
+  border-bottom: 1.5px dashed var(--color-accent);
+  cursor: pointer;
+}
+.note-words.is-open .note-text {
+  background: var(--color-tint);
+}
+.note-nowrap {
+  white-space: nowrap;
+}
+.note-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -6px 0;
+  position: relative;
+  top: 1px;
+}
+.note-button > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-accent);
+  color: var(--color-accent);
+  font-family: Ubuntu, sans-serif;
+  font-size: 1.1rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+.note-button[aria-expanded="true"] > span {
+  background: var(--color-accent);
+  color: var(--color-background);
+}
+
+.note-card {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  width: min(440px, 100%);
+  background: var(--color-modalBackground);
+  color: var(--color-primary);
+  border: 1px solid var(--color-line);
+  border-top: 4px solid var(--color-secondary);
+  border-radius: 5px;
+  box-shadow: 0 10px 32px rgba(9, 25, 43, 0.2);
+  padding: 1.4rem 4.8rem 1.8rem 2rem;
+  font-family: Ubuntu, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.55;
+  outline: none;
+}
+.note-card.is-open {
+  display: block;
+}
+.note-card p {
+  margin: 0;
+}
+.note-card p:empty {
+  display: none;
+}
+.note-card p + p,
+.note-card ul,
+.note-card ol {
+  margin: 1rem 0 0;
+}
+.note-card-title {
+  display: none;
+}
+.note-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent);
+}
+
+/* On paper and without JavaScript there is nothing to open: show the note below the text. */
+@media print, (scripting: none) {
+  .note-text {
+    cursor: auto;
+  }
+  .note-button,
+  .note-close {
+    display: none;
+  }
+  .note-card {
+    display: block;
+    position: static;
+    width: auto;
+    border: 0;
+    border-top: 2px solid var(--color-secondary);
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+    padding: 1rem 0 0;
+    margin: 0 0 2.4rem;
+    font-size: 1.5rem;
+  }
+  .note-card-title {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 0.4rem;
+  }
+}

@@ -1,0 +1,120 @@
+---
+import DossierCards from "../components/DossierCards.astro";
+import Portrait from "../components/Portrait.astro";
+import PostList from "../components/PostList";
+import TopicSection from "../components/TopicSection.astro";
+import Layout from "../layouts/Layout.astro";
+import { getDossierCards, getPosts, getSiteSettings } from "../lib/sanity";
+import { groupByTopic } from "../lib/topics.js";
+
+const LATEST_POSTS = 3;
+const site = await getSiteSettings();
+const posts = await getPosts();
+/* The digital legislation on the homepage: the dossiers that the Studio marks for it. */
+const dossiers = await getDossierCards({ onHomepage: true });
+---
+
+<Layout title={site.title} description={site.description} keywords={site.keywords} path="/">
+  <div class="band">
+    <div class="wrap page-band top">
+      <div class="intro">
+        <h1>Frank’s Blog</h1>
+        <p class="tagline">Hier schrijf ik over legal en tech.</p>
+        <div class="about">
+          <Portrait />
+          <p>In mijn blog deel ik als jurist mijn fascinatie voor tech.</p>
+        </div>
+      </div>
+      <section class="latest">
+        <h2>Nieuw</h2>
+        <PostList nodes={posts.slice(0, LATEST_POSTS)} size="1.9rem" />
+      </section>
+    </div>
+  </div>
+  <div class="wrap content">
+    <h2 class="section-title topics-title">Artikelen per onderwerp</h2>
+    <div class="grid">
+      {groupByTopic(posts).map((topic) => (
+        <TopicSection {...topic} />
+      ))}
+    </div>
+    {dossiers.length > 0 && (
+      <section id="digitale-wetgeving" class="dossiers">
+        <h2 class="section-title">Digitale wetgeving die ik volg</h2>
+        <p>
+          Europese wetten en voorstellen over AI, data, cloud en chips. Per dossier lees je waar het
+          staat en wat de volgende stap is.{" "}
+          <a class="anchor" href="/dossiers/">
+            Bekijk alle dossiers
+          </a>
+        </p>
+        <DossierCards dossiers={dossiers} />
+      </section>
+    )}
+  </div>
+</Layout>
+
+<style>
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3.6rem 7.2rem;
+  }
+  .intro {
+    flex: 1 1 440px;
+    min-width: 0;
+  }
+  h1 {
+    font-weight: 700;
+    font-size: clamp(5.2rem, 7.4vw, 9.2rem);
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+  .tagline {
+    font-family: Ubuntu, sans-serif;
+    font-weight: 400;
+    font-size: clamp(2.1rem, 2.2vw, 2.7rem);
+    line-height: 1.35;
+    margin-top: 1.8rem;
+    color: var(--color-secondary);
+  }
+  .about {
+    display: flex;
+    align-items: center;
+    gap: 1.8rem;
+    margin-top: 3.2rem;
+    max-width: 400px;
+  }
+  .about p {
+    font-size: 1.7rem;
+    line-height: 1.55;
+  }
+  .latest {
+    flex: 1 1 400px;
+    min-width: 0;
+  }
+  .latest h2 {
+    font-weight: 500;
+    font-size: 2rem;
+    margin-bottom: 1.2rem;
+  }
+  .content {
+    padding-top: clamp(4rem, 4.6vw, 6rem);
+  }
+  .topics-title {
+    margin-bottom: 2.6rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+    gap: 4.4rem 5.6rem;
+    align-items: start;
+  }
+  .dossiers {
+    padding-top: 7.2rem;
+  }
+  .dossiers > p {
+    font-size: 1.7rem;
+    margin: 0.8rem 0 2.8rem;
+  }
+</style>
