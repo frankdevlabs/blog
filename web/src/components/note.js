@@ -292,6 +292,37 @@ const trimEnd = (children) =>
     index === all.length - 1 && typeof child === "string" ? child.trimEnd() : child,
   );
 
+/* The text inside bold words or a link. The library that renders the text of an article keeps it
+   in `node.children`, not in `children`. */
+const getInner = ({ props }) => props.children || (props.node && props.node.children);
+
+const withInner = (element, key, inner) =>
+  element.props.children
+    ? React.cloneElement(element, { key }, inner)
+    : React.cloneElement(element, { key, node: { ...element.props.node, children: inner } });
+
+/* Splits the words of a note in two: what comes before the last word, and the last word. A word
+   ends at a space or a hyphen, the places where a line can break. The last word can sit inside
+   bold words or a link, so this looks inside the last element as well. Without a last word that it
+   can find, everything is in the first part. */
+const splitLastWord = (children) => {
+  const all = trimEnd(children);
+  const last = all[all.length - 1];
+  const before = all.slice(0, -1);
+  if (typeof last === "string") {
+    const start = last.search(/[^\s-]+-*$/);
+    if (start <= 0) return [before, last];
+    return [[...before, last.slice(0, start)], last.slice(start)];
+  }
+  if (React.isValidElement(last) && getInner(last)) {
+    const [head, tail] = splitLastWord(getInner(last));
+    if (!tail) return [all, null];
+    const first = head.length > 0 && withInner(last, `${last.key}head`, head);
+    return [first ? [...before, first] : before, withInner(last, `${last.key}tail`, tail)];
+  }
+  return [all, null];
+};
+
 const BUTTON_SIZE = "24px";
 
 /* The words in the text that a note belongs to, and the button that opens the note. The words are
@@ -303,77 +334,80 @@ const Note = ({ mark, children }) => {
   const { baseId, openKey, wordsRef, buttonsRef, getHoverEvents, toggle } = context;
   const key = note._key;
   const isOpen = openKey === key;
+  const [head, tail] = splitLastWord(children);
+  const wordsStyle = {
+    borderBottom: "1.5px dashed var(--color-accent)",
+    background: isOpen ? "var(--color-tint)" : "transparent",
+    cursor: "pointer",
+    "@media print, (scripting: none)": { cursor: "auto" },
+  };
   return (
     <>
-      {/* The padding makes room for the button, which itself takes no width. That keeps the button on
-          the same line as the last word. */}
       <span
-        css={{
-          paddingRight: BUTTON_SIZE,
-          "@media print, (scripting: none)": { paddingRight: "0" },
+        ref={(element) => {
+          wordsRef.current[key] = element;
         }}
+        {...getHoverEvents(key)}
       >
-        <span
-          ref={(element) => {
-            wordsRef.current[key] = element;
-          }}
-          onClick={toggle(key)}
-          {...getHoverEvents(key)}
-          css={{
-            borderBottom: "1.5px dashed var(--color-accent)",
-            background: isOpen ? "var(--color-tint)" : "transparent",
-            cursor: "pointer",
-            "@media print, (scripting: none)": { cursor: "auto" },
-          }}
-        >
-          {trimEnd(children)}
+        {head.length > 0 && (
+          <span onClick={toggle(key)} css={wordsStyle}>
+            {head}
+          </span>
+        )}
+        {/* A line never breaks between the last word and the button, so the button always stands
+            right after the words, inside the text column. */}
+        <span css={{ whiteSpace: "nowrap" }}>
+          {tail && (
+            <span onClick={toggle(key)} css={wordsStyle}>
+              {tail}
+            </span>
+          )}
+          <button
+            ref={(element) => {
+              buttonsRef.current[key] = element;
+            }}
+            type="button"
+            aria-label={`Noot bij: ${note.words}`}
+            aria-expanded={isOpen}
+            aria-controls={`${baseId}${key}`}
+            onClick={toggle(key)}
+            css={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: BUTTON_SIZE,
+              height: BUTTON_SIZE,
+              margin: "-6px 0",
+              position: "relative",
+              top: "1px",
+              "@media print, (scripting: none)": { display: "none" },
+            }}
+          >
+            <span
+              aria-hidden="true"
+              css={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxSizing: "border-box",
+                width: "16px",
+                height: "16px",
+                borderRadius: "50%",
+                border: "1.5px solid var(--color-accent)",
+                background: isOpen ? "var(--color-accent)" : "transparent",
+                color: isOpen ? "var(--color-background)" : "var(--color-accent)",
+                fontFamily: "Ubuntu, sans-serif",
+                fontSize: "1.1rem",
+                fontStyle: "normal",
+                fontWeight: "700",
+                lineHeight: "1",
+              }}
+            >
+              i
+            </span>
+          </button>
         </span>
       </span>
-      <button
-        ref={(element) => {
-          buttonsRef.current[key] = element;
-        }}
-        type="button"
-        aria-label={`Noot bij: ${note.words}`}
-        aria-expanded={isOpen}
-        aria-controls={`${baseId}${key}`}
-        onClick={toggle(key)}
-        {...getHoverEvents(key)}
-        css={{
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: BUTTON_SIZE,
-          height: BUTTON_SIZE,
-          margin: `-6px 0 -6px -${BUTTON_SIZE}`,
-          position: "relative",
-          top: "1px",
-          "@media print, (scripting: none)": { display: "none" },
-        }}
-      >
-        <span
-          aria-hidden="true"
-          css={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            boxSizing: "border-box",
-            width: "16px",
-            height: "16px",
-            borderRadius: "50%",
-            border: "1.5px solid var(--color-accent)",
-            background: isOpen ? "var(--color-accent)" : "transparent",
-            color: isOpen ? "var(--color-background)" : "var(--color-accent)",
-            fontFamily: "Ubuntu, sans-serif",
-            fontSize: "1.1rem",
-            fontStyle: "normal",
-            fontWeight: "700",
-            lineHeight: "1",
-          }}
-        >
-          i
-        </span>
-      </button>
       {note.hasSpaceAfter && " "}
     </>
   );
