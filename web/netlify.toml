@@ -1,7 +1,0 @@
-# The settings of the build are in the Netlify dashboard.
-#
-# The dashboard still loads the plugin for Gatsby (@netlify/plugin-gatsby). Without Gatsby in the
-# project that plugin stops the build, so this variable tells it to do nothing. Once the plugin is
-# removed in the dashboard, this file can be empty.
-[build.environment]
-NETLIFY_SKIP_GATSBY_BUILD_PLUGIN = "true"

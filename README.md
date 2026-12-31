@@ -26,4 +26,4 @@ With the token, the development server also shows drafts. A build never does.
 
 ## Deployment
 
-The blog is configured for automatic deployment via Netlify. Changes committed to the master branch on GitHub trigger deployment. Modify deployment settings on Netlify if needed.
+Cloudflare Pages deploys the website (project `blog`) and the Studio (project `admin-blog`). A commit on the `main` branch on GitHub triggers both, and every other branch gets a preview. The deployment settings are in the Cloudflare dashboard.

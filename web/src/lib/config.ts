@@ -16,9 +16,6 @@ export const sanity = {
 /* The address of the website, without a slash at the end. */
 export const homePage = withoutSlash(env.GATSBY_HOME_PAGE || "https://franksblog.nl");
 
-/* The domain without "www.", for the redirect from www to the bare domain. */
-export const domainName = env.GATSBY_DOMAIN_NAME || "";
-
 /*
  * The addresses of the Studio. Only these may show the page /voorvertoning/ in a frame and send a
  * draft to it. Set GATSBY_STUDIO_ORIGINS, separated by commas, to use other addresses, for example

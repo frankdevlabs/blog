@@ -2,7 +2,6 @@
 import { defineConfig } from 'sanity'
 import { structureTool } from 'sanity/structure'
 import { dashboardTool, projectUsersWidget, projectInfoWidget } from '@sanity/dashboard'
-import { netlifyWidget } from 'sanity-plugin-dashboard-widget-netlify'
 import { schemaTypes } from './schemas'
 import { documentListWidget } from 'sanity-plugin-dashboard-widget-document-list'
 import { codeInput } from '@sanity/code-input'
@@ -123,25 +122,6 @@ export default defineConfig({
     codeInput(),
     dashboardTool({
       widgets: [
-        netlifyWidget({
-          title: 'Netlify sites',
-          sites: [
-            {
-              title: 'Sanity Studio',
-              apiId: process.env.SANITY_STUDIO_ADMIN_SITE_ID,
-              buildHookId: process.env.SANITY_STUDIO_ADMIN_BUILD_HOOK_ID,
-              name: process.env.SANITY_STUDIO_ADMIN_NAME,
-              url: process.env.SANITY_STUDIO_ADMIN_URL,
-            },
-            {
-              title: 'Blog Website',
-              apiId: process.env.SANITY_STUDIO_BLOG_SITE_ID,
-              buildHookId: process.env.SANITY_STUDIO_BLOG_BUILD_HOOK_ID,
-              name: process.env.SANITY_STUDIO_BLOG_NAME,
-              url: process.env.SANITY_STUDIO_BLOG_URL,
-            },
-          ],
-        }),
         documentListWidget({
           title: 'Recent blogs',
           order: '_updatedAt desc',
