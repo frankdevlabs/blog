@@ -101,11 +101,18 @@ const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 const getMoments = ({ timeline }) =>
   (timeline || []).filter((moment) => moment && moment.date && moment.text).sort(byDate);
 
+const isWebLink = (href) => /^https?:\/\//i.test(href || "");
+
+/* The links of a list that a reader can follow: a title and an address on the web. */
+const getLinks = (links) =>
+  (links || []).filter((link) => link && link.title && isWebLink(link.href));
+
 const writeMoment = (moment) => ({
   key: moment._key || `${moment.date} ${moment.text}`,
   date: moment.date,
   label: capitalize(writeDate(moment.date, moment.precision, moment.label)),
   text: [moment.text, CERTAINTIES[moment.certainty]].filter(Boolean).join(" "),
+  links: getLinks(moment.links),
 });
 
 /* The timeline of the page: what is over, and what is still to come. */
@@ -181,8 +188,6 @@ const getRoute = (dossier, today) => {
 };
 
 /* A link from the CMS is shown only when it goes to a website. */
-const isWebLink = (href) => /^https?:\/\//i.test(href || "");
-
 const TRACKER_NOTE = "De links naar de wetteksten gaan naar mijn dossier op GitHub, in het Engels.";
 
 /* "Wat verandert er": per topic the rule of today or the old rule, and next to it the positions or

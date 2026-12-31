@@ -43,6 +43,11 @@ export const query = graphql`
       }
       timeline {
         isMilestone
+        links {
+          _key
+          title
+          href
+        }
       }
       _rawBody(resolveReferences: { maxDepth: 8 })
       articles {

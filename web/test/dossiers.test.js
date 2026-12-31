@@ -79,6 +79,25 @@ test("the date of the build is the day in the Netherlands", () => {
   assert.equal(getToday(new Date("2026-12-30T23:30:00Z")), "2026-12-31");
 });
 
+test("a moment keeps the links that a reader can follow", () => {
+  const form = { _key: "a", title: "Reactieformulier", href: "https://example.eu/formulier" };
+  const { future } = getTimeline(
+    {
+      timeline: [
+        moment("2027-01-08", "Laatste dag om te reageren.", {
+          links: [form, { title: "Zonder adres" }, { href: "https://example.eu/" }, null],
+        }),
+        moment("2027-01-15", "Nog een dag."),
+      ],
+    },
+    TODAY,
+  );
+  assert.deepEqual(
+    future.map(({ links }) => links),
+    [[form], []],
+  );
+});
+
 test("the timeline splits on the date of the build and sorts the moments", () => {
   const timeline = getTimeline(
     {
