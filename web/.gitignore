@@ -51,9 +51,9 @@ typings/
 # Output of 'npm pack'
 *.tgz
 
-# gatsby files
-.cache/
+# The built website and the files that Astro makes for itself
 public
+.astro/
 
 # Mac files
 .DS_Store

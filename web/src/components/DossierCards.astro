@@ -1,0 +1,95 @@
+---
+/* The cards of dossiers on the homepage and on /dossiers/. A card comes from `toCard` in
+   src/lib/dossiers.js. */
+interface Props {
+  dossiers: {
+    id: string;
+    path: string;
+    title: string;
+    status?: string;
+    summary?: string;
+    next?: { date: string | null; text: string } | null;
+    updatedOn?: string;
+  }[];
+}
+---
+
+<div class="cards">
+  {Astro.props.dossiers.map(({ path, title, status, summary, next, updatedOn }) => (
+    <article>
+      <p class="status">{status}</p>
+      <h3>
+        <a href={path}>{title}</a>
+      </h3>
+      <p class="text">{summary}</p>
+      {next && (
+        <p class="text next">
+          {next.date && (
+            <>
+              <strong>{next.date}.</strong>{" "}
+            </>
+          )}
+          {next.text}
+        </p>
+      )}
+      <a class="more" href={path} aria-label={`Lees het dossier ${title}`}>
+        Lees het dossier
+      </a>
+      {updatedOn && <p class="meta">Bijgewerkt op {updatedOn}</p>}
+    </article>
+  ))}
+</div>
+
+<style>
+  /* `auto-fill` keeps a single card as wide as a card in a full row. */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+    gap: 4rem 5.6rem;
+  }
+  article {
+    border-top: 4px solid var(--color-secondary);
+    padding-top: 1.4rem;
+  }
+  .status {
+    font-family: Ubuntu, sans-serif;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    color: var(--color-accent);
+  }
+  h3 {
+    font-weight: 700;
+    font-size: 2.5rem;
+    letter-spacing: -0.02em;
+    margin: 0.2rem 0 0.8rem;
+  }
+  h3 a:hover {
+    text-decoration: underline var(--color-secondary) 3px;
+    text-underline-offset: 4px;
+  }
+  .text {
+    font-size: 1.7rem;
+    line-height: 1.55;
+  }
+  .next {
+    margin-top: 1.2rem;
+  }
+  strong {
+    font-family: Ubuntu, sans-serif;
+    font-weight: 700;
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: Ubuntu, sans-serif;
+    font-weight: 500;
+    font-size: 1.6rem;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .more:link,
+  .more:visited {
+    color: var(--color-accent);
+  }
+</style>

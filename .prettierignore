@@ -1,5 +1,5 @@
 node_modules
 web/public
-web/.cache
+web/.astro
 studio/dist
 studio/.sanity

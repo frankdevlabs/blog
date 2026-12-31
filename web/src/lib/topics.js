@@ -63,9 +63,13 @@ const normalize = (title) => (title || "").trim().toLowerCase();
 
 const lastPathSegment = (url) => url.split(/[?#]/)[0].split("/").filter(Boolean).pop();
 
+/**
+ * The topic of a post. The slug is the object from Sanity or its text.
+ * @param {{ categories?: ({ title?: string } | null)[] | null, externalUrl?: string | null, slug?: string | { current?: string } | null }} post
+ */
 const getTopic = ({ categories, externalUrl, slug }) => {
   const titles = (categories || []).filter(Boolean).map(({ title }) => normalize(title));
-  const key = externalUrl ? lastPathSegment(externalUrl) : (slug || {}).current;
+  const key = externalUrl ? lastPathSegment(externalUrl) : (slug && slug.current) || slug;
   return (
     TOPICS.find(({ title }) => titles.includes(normalize(title))) ||
     TOPICS.find(({ posts }) => posts.includes(key)) ||
@@ -85,4 +89,4 @@ const groupByTopic = (nodes) =>
     .map(({ id, title }) => ({ id, title, nodes: nodes.filter((n) => getTopic(n).id === id) }))
     .filter((topic) => topic.nodes.length > 0);
 
-module.exports = { OTHER_TOPIC, getTopic, getTopicIds, groupByTopic };
+export { OTHER_TOPIC, getTopic, getTopicIds, groupByTopic };
