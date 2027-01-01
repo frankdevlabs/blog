@@ -7,6 +7,7 @@ import { toPlainText, type Block } from "./text";
 import { getBlogUrl } from "./urls";
 import { getToday, toCard, toLink, toView } from "./dossiers.js";
 import { getPostModified, isRevised } from "./seo.js";
+import { markTermsInBlocks } from "./terms.js";
 import { OTHER_TOPIC, getTopic, getTopicIds } from "./topics.js";
 
 if (!sanity.projectId) {
@@ -143,6 +144,8 @@ export const getPostPage = async (slug: string) => {
     .slice(0, MAX_RELATED_POSTS);
   return {
     post,
+    /* The text of the post, with the explanation of each term from the CMS at its first place. */
+    body: markTermsInBlocks(post.body, await getTerms()),
     related,
     dossiers: dossiers.filter(({ topics }) => getTopicIds(topics).includes(topic.id)).map(toLink),
     topic: topic.id === OTHER_TOPIC.id ? null : { id: topic.id, title: topic.title },
@@ -189,7 +192,7 @@ export const getDossiers = once(async () => {
 
 export type Term = { _id: string; title: string; variants?: string[]; explanation?: string };
 
-/* The terms that a dossier page explains where they are used. */
+/* The terms that a dossier page and a post explain where they are used. */
 export const getTerms = once(() =>
   client.fetch<Term[]>(`*[_type == "term"]{ _id, title, variants, explanation }`),
 );

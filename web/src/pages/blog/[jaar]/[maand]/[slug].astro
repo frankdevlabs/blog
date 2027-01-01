@@ -21,7 +21,7 @@ export async function getStaticPaths() {
   });
 }
 
-const { post, related, dossiers, topic } = await getPostPage(Astro.params.slug);
+const { post, body, related, dossiers, topic } = await getPostPage(Astro.params.slug);
 const { title, dateString, readingTimeInMinutes } = post;
 const description = toPlainText(post.excerpt);
 
@@ -90,7 +90,7 @@ const schema = getArticleSchema({
     <article>
       <KeyPoints points={post.keyPoints} />
       <div class="prose">
-        <PortableText value={post.body} />
+        <PortableText value={body} />
       </div>
       <div class="author">
         <Portrait />

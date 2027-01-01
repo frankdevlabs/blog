@@ -102,16 +102,25 @@ const trimEnd = (children: ReactNode) =>
 
 type WithChildren = ReactElement<{ children?: ReactNode }>;
 
+/* Of a word with more letters than this, only the end stays with the button. */
+const LONG_WORD = 16;
+const LETTERS_AT_BUTTON = 8;
+
 /* Splits the words of a note in two: what comes before the last word, and the last word. A word
    ends at a space or a hyphen, the places where a line can break. The last word can sit inside
    bold words or a link, so this looks inside the last element as well. Without a last word that it
-   can find, everything is in the first part. */
+   can find, everything is in the first part.
+
+   A long word such as "verwerkingsverantwoordelijke" is wider than a narrow screen once the button
+   stands after it. So only its last letters go in the second part, and the rest can still break. */
 const splitLastWord = (children: ReactNode): [ReactNode[], ReactNode] => {
   const all = trimEnd(children);
   const last = all[all.length - 1];
   const before = all.slice(0, -1);
   if (typeof last === "string") {
-    const start = last.search(/[^\s-]+-*$/);
+    const wordStart = last.search(/[^\s-]+-*$/);
+    const isLong = wordStart >= 0 && last.length - wordStart > LONG_WORD;
+    const start = isLong ? last.length - LETTERS_AT_BUTTON : wordStart;
     if (start <= 0) return [before, last];
     return [[...before, last.slice(0, start)], last.slice(start)];
   }
