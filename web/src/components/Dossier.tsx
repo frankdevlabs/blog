@@ -41,6 +41,23 @@ const Version = ({ label, isLaw, text }: Omit<Position, "key">) => (
   </div>
 );
 
+/* The link of a topic to the texts of the law. Most go to the tracker on GitHub, which is in
+   English. The link says so itself, so the page needs no sentence about it. */
+const TextsLink = ({ href, title }: { href: string; title: string }) =>
+  /^https:\/\/github\.com\//i.test(href) ? (
+    <ExternalLink
+      href={href}
+      hrefLang="en"
+      aria-label={`Wetteksten over ${title}, in mijn dossier op GitHub, in het Engels`}
+    >
+      Wetteksten op GitHub
+    </ExternalLink>
+  ) : (
+    <ExternalLink href={href} aria-label={`Wetteksten over ${title}`}>
+      Wetteksten
+    </ExternalLink>
+  );
+
 /* One topic under "Wat verandert er". The first text stands on the left: the rule of today, or the
    old rule. The other texts stand on the right, below each other if there are more than one. */
 const Change = ({ title, href, positions }: Omit<ChangeItem, "key">) => {
@@ -49,11 +66,7 @@ const Change = ({ title, href, positions }: Omit<ChangeItem, "key">) => {
     <section className="dossier-change">
       <div className="dossier-change-head">
         <h3 className="dossier-subheading">{title}</h3>
-        {href && (
-          <ExternalLink href={href} aria-label={`Wetteksten over ${title}`}>
-            Wetteksten
-          </ExternalLink>
-        )}
+        {href && <TextsLink href={href} title={title} />}
       </div>
       <div className="dossier-versions">
         <Version {...first} />

@@ -101,6 +101,7 @@ const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 const getMoments = ({ timeline }) =>
   (timeline || []).filter((moment) => moment && moment.date && moment.text).sort(byDate);
 
+/* A link from the CMS is shown only when it goes to a website. */
 const isWebLink = (href) => /^https?:\/\//i.test(href || "");
 
 /* The links of a list that a reader can follow: a title and an address on the web. */
@@ -187,9 +188,6 @@ const getRoute = (dossier, today) => {
   };
 };
 
-/* A link from the CMS is shown only when it goes to a website. */
-const TRACKER_NOTE = "De links naar de wetteksten gaan naar mijn dossier op GitHub, in het Engels.";
-
 /* "Wat verandert er": per topic the rule of today or the old rule, and next to it the positions or
    the new rule. `write` marks the terms in a text. */
 const getChanges = (dossier, today, write) => {
@@ -203,13 +201,10 @@ const getChanges = (dossier, today, write) => {
       ),
     }))
     .filter(({ positions }) => positions.length > 0);
-  // The intro comes first on the page, so its terms are marked first
-  const intro = [dossier.changesIntro, topics.some(({ href }) => href) && TRACKER_NOTE]
-    .filter(Boolean)
-    .join(" ");
   return {
     heading: dossier.changesHeading || "Wat verandert er?",
-    intro: intro ? write(intro) : null,
+    // The intro comes first on the page, so its terms are marked first
+    intro: dossier.changesIntro ? write(dossier.changesIntro) : null,
     items: topics.map(({ _key, title, href, positions }) => ({
       key: _key || title,
       title,
