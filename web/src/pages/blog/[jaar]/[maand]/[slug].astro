@@ -10,6 +10,7 @@ import SidebarSection from "../../../../components/SidebarSection";
 import Layout from "../../../../layouts/Layout.astro";
 import { homePage } from "../../../../lib/config";
 import { getOwnPosts, getPostPage } from "../../../../lib/sanity";
+import { AUTHOR, getArticleSchema } from "../../../../lib/seo.js";
 import { toPlainText } from "../../../../lib/text";
 
 /* A page for each post that is not on another website. The address is /blog/2023/11/slug/. */
@@ -22,6 +23,7 @@ export async function getStaticPaths() {
 
 const { post, related, dossiers, topic } = await getPostPage(Astro.params.slug);
 const { title, dateString, readingTimeInMinutes } = post;
+const description = toPlainText(post.excerpt);
 
 /* "Cookies & advertenties" becomes "cookies & advertenties" in a sentence, but "AI" stays "AI". */
 const inSentence = (text: string) =>
@@ -30,13 +32,30 @@ const inSentence = (text: string) =>
 const image = post.mainImage?.asset?.url
   ? { url: `${post.mainImage.asset.url}?w=1200&fit=fillmax&auto=format`, alt: post.mainImage.alt }
   : undefined;
+
+/* The day of a revision, and for a post that was never revised the moment it was published. */
+const modified = post.updatedString ? post.modified : post.publishedAt;
+
+const schema = getArticleSchema({
+  homePage,
+  path: post.datedSlug,
+  title,
+  description,
+  published: post.publishedAt,
+  modified,
+  image: image?.url,
+});
 ---
 
 <Layout
   title={title || "Untitled"}
-  description={toPlainText(post.excerpt)}
+  description={description}
   image={image}
   path={post.datedSlug}
+  type="article"
+  published={post.publishedAt}
+  modified={modified}
+  schema={schema}
   feed
 >
   <div class="band">
@@ -50,9 +69,14 @@ const image = post.mainImage?.asset?.url
             {", "}
           </>
         )}
-        {`${dateString}, ${readingTimeInMinutes} ${
-          readingTimeInMinutes === 1 ? "minuut" : "minuten"
-        } lezen`}
+        <time datetime={post.publishedAt}>{dateString}</time>
+        {post.updatedString && (
+          <>
+            {", bijgewerkt op "}
+            <time datetime={post.modified}>{post.updatedString}</time>
+          </>
+        )}
+        {`, ${readingTimeInMinutes} ${readingTimeInMinutes === 1 ? "minuut" : "minuten"} lezen`}
       </p>
       <h1 class="page-title band-title">{title}</h1>
       {post.intro && (
@@ -71,7 +95,11 @@ const image = post.mainImage?.asset?.url
       <div class="author">
         <Portrait />
         <div>
-          <p class="name">Frank de Vries</p>
+          <p class="name">
+            <a class="anchor" href={AUTHOR.path} rel="author">
+              {AUTHOR.name}
+            </a>
+          </p>
           <p class="bio">
             Jurist die ook bouwt. Ik schrijf over privacy, AI en Europese techwetgeving.
           </p>

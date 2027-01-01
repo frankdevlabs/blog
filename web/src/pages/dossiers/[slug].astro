@@ -4,6 +4,7 @@ import NotesScript from "../../components/NotesScript.astro";
 import Layout from "../../layouts/Layout.astro";
 import { homePage } from "../../lib/config";
 import { getDossierView, getDossiers, type Dossier as DossierData } from "../../lib/sanity";
+import { getArticleSchema, toDay } from "../../lib/seo.js";
 
 /* A page for each published dossier, at /dossiers/slug/. */
 export async function getStaticPaths() {
@@ -17,10 +18,33 @@ interface Props {
   dossier: DossierData;
 }
 
-const view = await getDossierView(Astro.props.dossier);
+const { dossier } = Astro.props;
+const view = await getDossierView(dossier);
+/* A dossier has no date of publication of its own: the day the CMS first held it comes closest. */
+const modified = dossier.updatedOn;
+const created = toDay(dossier._createdAt);
+const published = created && modified && created > modified ? modified : created;
+
+const schema = getArticleSchema({
+  homePage,
+  type: "Article",
+  path: view.path,
+  title: view.pageTitle,
+  description: view.seoDescription,
+  published,
+  modified,
+});
 ---
 
-<Layout title={view.pageTitle} description={view.seoDescription} type="article" path={view.path}>
+<Layout
+  title={view.pageTitle}
+  description={view.seoDescription}
+  type="article"
+  path={view.path}
+  published={published}
+  modified={modified}
+  schema={schema}
+>
   <Dossier {...view} homePage={homePage} />
   <NotesScript />
 </Layout>

@@ -29,6 +29,13 @@ export default defineType({
       description: 'This can be used to schedule post for publishing',
     }),
     defineField({
+      name: 'updatedAt',
+      type: 'date',
+      title: 'Laatst bijgewerkt',
+      description:
+        'The day you last revised the content of the post. The page shows it as "bijgewerkt op" and search engines read it. Leave it empty for a post you have not revised, and do not set it for a typo.',
+    }),
+    defineField({
       name: 'externalUrl',
       type: 'url',
       title: 'External URL',

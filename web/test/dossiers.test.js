@@ -275,6 +275,7 @@ test("a card holds the status, the next step and the topics of the blog", () => 
     kind: "proposal",
     next: { date: "Februari 2027", text: "Stemming." },
     updatedOn: "28 december 2026",
+    updatedDate: "2026-12-28",
     topicIds: ["privacyrecht", "cookies-advertenties"],
   });
 });

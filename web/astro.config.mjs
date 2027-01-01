@@ -1,9 +1,10 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 import { loadEnv } from "vite";
+import { readModified } from "./src/lib/seo.js";
 
 /*
  * The settings may also stand in a file `.env.development` (for `npm run dev`) or `.env.production`
@@ -51,6 +52,23 @@ const hostFiles = {
 };
 
 /*
+ * The date of the last change of a page, for the sitemap. It is read from the built page, which
+ * states it in its head when it knows one (see src/lib/seo.js). A page without such a date gets no
+ * date in the sitemap either: a search engine trusts these dates only while they are true.
+ */
+const OUT_DIR = new URL("./public/", import.meta.url);
+
+const withLastModified = async (item) => {
+  const path = decodeURIComponent(new URL(item.url).pathname).replace(/^\//, "");
+  try {
+    const lastmod = readModified(await readFile(new URL(`${path}index.html`, OUT_DIR), "utf8"));
+    return lastmod ? { ...item, lastmod } : item;
+  } catch {
+    return item;
+  }
+};
+
+/*
  * Cloudflare Pages was set up for Gatsby and stays as it is: it builds in `web` and publishes
  * `web/public`. So the built website goes to `public`, and the fixed files (fonts, icons) are in
  * `static`. The settings come from the environment under their Gatsby names, see src/lib/config.ts.
@@ -58,7 +76,7 @@ const hostFiles = {
 export default defineConfig({
   site: homePage,
   publicDir: "./static",
-  outDir: "./public",
+  outDir: fileURLToPath(OUT_DIR),
   trailingSlash: "always",
   devToolbar: { enabled: false },
   /* The styles are small (4 kB compressed), so they go into the page itself. A separate file would
@@ -69,8 +87,7 @@ export default defineConfig({
     /* The page that shows drafts inside the Studio holds no content of its own. */
     sitemap({
       filter: (page) => !page.includes("/voorvertoning/"),
-      changefreq: "daily",
-      priority: 0.7,
+      serialize: withLastModified,
     }),
     hostFiles,
   ],

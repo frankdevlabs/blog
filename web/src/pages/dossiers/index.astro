@@ -2,6 +2,7 @@
 import DossierCards from "../../components/DossierCards.astro";
 import Layout from "../../layouts/Layout.astro";
 import { getDossierCards } from "../../lib/sanity";
+import { getNewest } from "../../lib/seo.js";
 
 const TITLE = "Digitale wetgeving die ik volg";
 const DESCRIPTION =
@@ -20,7 +21,12 @@ const groups = GROUPS.map(({ kind, title }) => ({
 })).filter((group) => group.dossiers.length > 0);
 ---
 
-<Layout title={TITLE} description={DESCRIPTION} path="/dossiers/">
+<Layout
+  title={TITLE}
+  description={DESCRIPTION}
+  path="/dossiers/"
+  modified={getNewest(dossiers.map(({ updatedDate }) => updatedDate))}
+>
   <div class="band">
     <div class="wrap page-band">
       <h1 class="page-title band-title">{TITLE}</h1>
