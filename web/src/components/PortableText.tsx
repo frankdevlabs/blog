@@ -5,6 +5,7 @@ import {
   type PortableTextProps,
 } from "@portabletext/react";
 import { createElement } from "react";
+import { getOwnPath } from "../lib/links.js";
 import { getBlogUrl } from "../lib/urls";
 import Code from "./Code";
 import Figure from "./Figure";
@@ -54,15 +55,21 @@ const components: PortableTextComponents = {
       }
       return <mark>{children}</mark>;
     },
-    /* A link without an address in the CMS stays plain text: a link that goes nowhere confuses. */
-    link: ({ value, children }) =>
-      value?.href ? (
-        <a target="_blank" rel="noopener noreferrer external" className="anchor" href={value.href}>
+    /* A link without an address in the CMS stays plain text: a link that goes nowhere confuses.
+       A link to a page of this website, such as another dossier, opens in the same tab. */
+    link: ({ value, children }) => {
+      if (!value?.href) return <>{children}</>;
+      const ownPath = getOwnPath(value.href);
+      return ownPath ? (
+        <a className="anchor" href={ownPath}>
           {children}
         </a>
       ) : (
-        <>{children}</>
-      ),
+        <a target="_blank" rel="noopener noreferrer external" className="anchor" href={value.href}>
+          {children}
+        </a>
+      );
+    },
     note: ({ markKey, children }) => <Note markKey={markKey}>{children}</Note>,
   },
 };
