@@ -27,7 +27,7 @@ export default defineType({
       type: 'text',
       title: 'Uitleg',
       description:
-        "Eén of twee zinnen in gewone taal. Dossierpagina's tonen de uitleg waar het woord valt.",
+        "Eén of twee zinnen in gewone taal. Dossierpagina's en artikelen tonen de uitleg waar het woord valt.",
       rows: 3,
       validation: (Rule) => Rule.required(),
     }),
