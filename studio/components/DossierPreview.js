@@ -5,15 +5,15 @@
 // same components as the real page. The draft goes from this tab to the frame inside the browser
 // and nowhere else, so no key is needed and nothing is built.
 //
-// The website only listens to the addresses in web/studio-origins.js. If the Studio moves to
-// another address, add it there.
+// The website only listens to the addresses of the Studio that it knows: see studioOrigins in
+// web/src/lib/config.ts. If the Studio moves to another address, add it there.
 import { createElement as h, useEffect, useMemo, useRef, useState } from 'react'
 import { useClient } from 'sanity'
 
 const SITE = (process.env.SANITY_STUDIO_PREVIEW_URL || 'https://franksblog.nl').replace(/\/$/, '')
 const SITE_ORIGIN = new URL(SITE).origin
 const API_VERSION = '2025-02-19'
-// The same count as the website: see gatsby-transform-portable-text
+// The same count as the website: see getReadingTime in web/src/lib/sanity.ts
 const WORDS_PER_MINUTE = 200
 
 // With drafts laid over the published documents, so a related dossier or a term that is being
