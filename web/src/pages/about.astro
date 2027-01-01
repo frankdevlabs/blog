@@ -5,13 +5,15 @@ import Share from "../components/Share";
 import Layout from "../layouts/Layout.astro";
 import { homePage } from "../lib/config";
 import { getAuthor } from "../lib/sanity";
+import { getProfileSchema } from "../lib/seo.js";
 
 const author = await getAuthor();
 const title = "Over mij";
 const lead = "Jurist die ook bouwt. Ik schrijf over privacy, AI en Europese techwetgeving.";
+const schema = getProfileSchema({ homePage, description: lead });
 ---
 
-<Layout title={title} description={lead} path="/about/">
+<Layout title={title} description={lead} path="/about/" schema={schema}>
   <div class="band">
     <div class="wrap page-band">
       <div class="head">

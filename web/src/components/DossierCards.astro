@@ -10,12 +10,13 @@ interface Props {
     summary?: string;
     next?: { date: string | null; text: string } | null;
     updatedOn?: string;
+    updatedDate?: string;
   }[];
 }
 ---
 
 <div class="cards">
-  {Astro.props.dossiers.map(({ path, title, status, summary, next, updatedOn }) => (
+  {Astro.props.dossiers.map(({ path, title, status, summary, next, updatedOn, updatedDate }) => (
     <article>
       <p class="status">{status}</p>
       <h3>
@@ -35,7 +36,11 @@ interface Props {
       <a class="more" href={path} aria-label={`Lees het dossier ${title}`}>
         Lees het dossier
       </a>
-      {updatedOn && <p class="meta">Bijgewerkt op {updatedOn}</p>}
+      {updatedOn && (
+        <p class="meta">
+          Bijgewerkt op <time datetime={updatedDate}>{updatedOn}</time>
+        </p>
+      )}
     </article>
   ))}
 </div>

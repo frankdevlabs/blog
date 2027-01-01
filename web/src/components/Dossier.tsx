@@ -20,6 +20,7 @@ export type DossierView = {
   seoDescription?: string;
   path: string;
   updatedOn?: string;
+  updatedDate?: string;
   officialId?: string;
   lead?: string;
   route?: (Route & { heading?: string; explanation?: TextWithTerms }) | null;
@@ -89,6 +90,7 @@ const Dossier = ({
   pageTitle,
   path,
   updatedOn,
+  updatedDate,
   officialId,
   lead,
   route,
@@ -112,7 +114,12 @@ const Dossier = ({
             <a className="anchor page-meta-link" href="/dossiers/">
               Digitale wetgeving
             </a>
-            {updatedOn && `, bijgewerkt op ${updatedOn}`}
+            {updatedOn && (
+              <>
+                {", bijgewerkt op "}
+                <time dateTime={updatedDate}>{updatedOn}</time>
+              </>
+            )}
           </p>
           <h1 className="page-title band-title">{pageTitle}</h1>
           {lead && <p className="lead band-lead">{lead}</p>}

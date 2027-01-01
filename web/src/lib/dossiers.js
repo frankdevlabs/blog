@@ -233,6 +233,8 @@ const toCard = (dossier, today) => ({
   kind: dossier.kind,
   next: getNextStep(dossier, today),
   updatedOn: writeDate(dossier.updatedOn),
+  /* The same day as "yyyy-mm-dd", for the <time> around it and for search engines. */
+  updatedDate: dossier.updatedOn,
   topicIds: getTopicIds(dossier.topics),
 });
 

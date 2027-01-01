@@ -6,6 +6,7 @@ import type { DossierView } from "../components/Dossier";
 import { toPlainText, type Block } from "./text";
 import { getBlogUrl } from "./urls";
 import { getToday, toCard, toLink, toView } from "./dossiers.js";
+import { getPostModified, isRevised } from "./seo.js";
 import { OTHER_TOPIC, getTopic, getTopicIds } from "./topics.js";
 
 if (!sanity.projectId) {
@@ -29,6 +30,8 @@ export type Post = {
   id: string;
   title: string;
   publishedAt: string;
+  /* The day of the last real revision, which the writer fills in. */
+  updatedAt?: string | null;
   slug: string;
   externalUrl?: string;
   categories?: ({ title?: string } | null)[] | null;
@@ -41,6 +44,10 @@ export type Post = {
   datedSlug: string;
   /* The date as it is shown, such as 29 november 2023. */
   dateString: string;
+  /* The day on which the content last changed, as "yyyy-mm-dd". */
+  modified: string;
+  /* That day as it is shown, and only for a post that was revised after it was published. */
+  updatedString?: string;
   readingTimeInMinutes: number;
 };
 
@@ -62,6 +69,7 @@ const POSTS = `*[_type == "post" && defined(slug.current) && defined(publishedAt
     "id": _id,
     title,
     publishedAt,
+    updatedAt,
     "slug": slug.current,
     externalUrl,
     keyPoints,
@@ -88,6 +96,9 @@ const getReadingTime = (blocks?: Block[] | null) => {
   return Math.ceil(text.split(/\s/g).length / 200);
 };
 
+/* A date as it is shown, such as 29 november 2023. */
+const writeDay = (date: string) => format(parseISO(date), "d MMMM yyyy", { locale: nl });
+
 /* Each query runs once in a build, however many pages ask for it. */
 const once = <Result>(load: () => Promise<Result>) => {
   let result: Promise<Result> | undefined;
@@ -97,13 +108,20 @@ const once = <Result>(load: () => Promise<Result>) => {
 /* All published posts that are not dated in the future, newest first. */
 export const getPosts = once(async () => {
   const posts =
-    await client.fetch<Omit<Post, "datedSlug" | "dateString" | "readingTimeInMinutes">[]>(POSTS);
+    await client.fetch<
+      Omit<
+        Post,
+        "datedSlug" | "dateString" | "modified" | "updatedString" | "readingTimeInMinutes"
+      >[]
+    >(POSTS);
   return posts
     .filter(({ publishedAt }) => !isFuture(parseISO(publishedAt)))
     .map((post): Post => ({
       ...post,
       datedSlug: getBlogUrl(post.publishedAt, post.slug),
-      dateString: format(parseISO(post.publishedAt), "d MMMM yyyy", { locale: nl }),
+      dateString: writeDay(post.publishedAt),
+      modified: getPostModified(post) as string,
+      updatedString: isRevised(post) ? writeDay(getPostModified(post) as string) : undefined,
       readingTimeInMinutes: getReadingTime(post.body),
     }));
 });
@@ -138,6 +156,9 @@ export type Dossier = {
   title: string;
   slug: { current: string };
   kind: string;
+  /* The day on which the content was last checked, as "yyyy-mm-dd". */
+  updatedOn?: string;
+  _createdAt?: string;
   showOnHomepage?: boolean;
   topics?: ({ title?: string } | null)[] | null;
   articles?: Post[];

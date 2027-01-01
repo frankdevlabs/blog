@@ -4,7 +4,9 @@ import Portrait from "../components/Portrait.astro";
 import PostList from "../components/PostList";
 import TopicSection from "../components/TopicSection.astro";
 import Layout from "../layouts/Layout.astro";
+import { homePage } from "../lib/config";
 import { getDossierCards, getPosts, getSiteSettings } from "../lib/sanity";
+import { getNewest, getWebsiteSchema } from "../lib/seo.js";
 import { groupByTopic } from "../lib/topics.js";
 
 const LATEST_POSTS = 3;
@@ -12,9 +14,30 @@ const site = await getSiteSettings();
 const posts = await getPosts();
 /* The digital legislation on the homepage: the dossiers that the Studio marks for it. */
 const dossiers = await getDossierCards({ onHomepage: true });
+
+/*
+ * What a search result shows of the homepage: who writes here and about what. The name of the
+ * website follows the title by itself, see Layout.astro.
+ */
+const TITLE = "Frank de Vries, jurist: privacy, AI en techwetgeving";
+const DESCRIPTION =
+  "Blog van Frank de Vries, jurist die ook bouwt. Over cookies, analytics en advertenties onder de AVG, over AI, en over de Europese techwetten die ik volg in dossiers.";
+
+/* The homepage changes when a post or one of its dossiers does. */
+const modified = getNewest([
+  ...posts.map((post) => post.modified),
+  ...dossiers.map(({ updatedDate }) => updatedDate),
+]);
 ---
 
-<Layout title={site.title} description={site.description} keywords={site.keywords} path="/">
+<Layout
+  title={TITLE}
+  description={DESCRIPTION}
+  keywords={site.keywords}
+  path="/"
+  modified={modified}
+  schema={getWebsiteSchema({ homePage, description: DESCRIPTION })}
+>
   <div class="band">
     <div class="wrap page-band top">
       <div class="intro">
