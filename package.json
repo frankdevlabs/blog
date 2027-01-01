@@ -8,7 +8,6 @@
     "dev": "lerna run dev --parallel",
     "format": "prettier --write \"web/**/*.{js,mjs,ts,tsx,astro,css}\" \"studio/**/*.js\" \"*.mjs\"",
     "format:check": "prettier --check \"web/**/*.{js,mjs,ts,tsx,astro,css}\" \"studio/**/*.js\" \"*.mjs\"",
-    "graphql-deploy": "lerna run graphql-deploy",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },

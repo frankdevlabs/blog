@@ -6,11 +6,4 @@ export default defineCliConfig({
     projectId,
     dataset,
   },
-  graphql: [
-    {
-      id: 'production',
-      workspace: 'default',
-      playground: true,
-    },
-  ],
 })

@@ -14,7 +14,6 @@ Update your Cloudflare Pages project settings with these values:
 Make sure these environment variables are set in Cloudflare Pages:
 - `SANITY_STUDIO_PROJECT_ID`
 - `SANITY_STUDIO_DATASET`
-- `SANITY_DEPLOY_STUDIO_TOKEN` (for GraphQL deployment)
 - Any other SANITY_STUDIO_* variables referenced in sanity.config.js
 
 ## Changes Made
